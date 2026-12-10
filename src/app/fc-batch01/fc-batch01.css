@@ -1,0 +1,46 @@
+/* src/app/fc-batch01/fc-batch01.css
+   Styles used only by Research Foundation Course — Batch 01 pages. */
+
+.fc-pdf-document {
+  width: 1280px;
+  margin: 0 auto;
+}
+
+.fc-pdf-slide {
+  position: relative;
+  width: 1280px;
+  height: 720px;
+  overflow: hidden;
+  break-after: page;
+  page-break-after: always;
+}
+
+.fc-pdf-slide:last-child {
+  break-after: auto;
+  page-break-after: auto;
+}
+
+@media screen {
+  .fc-pdf-document {
+    padding: 72px 0 48px;
+  }
+  .fc-pdf-slide {
+    margin: 0 auto 28px;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.12);
+  }
+}
+
+@media print {
+  /* 1280 × 720 px = 13.333in × 7.5in at 96 dpi — matches the global @page size */
+  .fc-print-toolbar {
+    display: none !important;
+  }
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
