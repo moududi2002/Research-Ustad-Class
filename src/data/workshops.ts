@@ -29,6 +29,20 @@ export const workshops: WorkshopCard[] = [
 },
 
   {
+    slug: 'fc-batch01',
+    title: 'Research Foundation Course - Batch-01',
+    subtitle:
+      '5 live classes — from research mindset to an AI-powered research workflow',
+    date: 'Dec 2026 – Jan 2027',
+    duration: '5 Classes',
+    level: 'UG & MSc',
+    status: 'active',
+    badge: 'New Course',
+    href: '/fc-batch01',
+    accent: 'indigo',
+  },
+
+  {
     slug: 'workshop-one',
     title: 'Workshop One',
     subtitle:

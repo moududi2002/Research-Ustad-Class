@@ -1,0 +1,173 @@
+// src/data/fc-batch01/course.ts
+//
+// Course-level data shared by every class of Batch 01.
+// Schedule source: https://workshop.researchustad.org/research-foundation-course-2026/course-module#schedule
+// (the official page marks the schedule as tentative).
+
+import type { FcClassCard, FcSpeaker } from './types';
+
+export const fcCourse = {
+  slug: 'fc-batch01',
+  title: 'Research Foundation Course',
+  year: '2026',
+  batch: 'Batch 01',
+  tagline:
+    'Five live sessions that take you from a research mindset to an AI-assisted research workflow.',
+  format: '5 live sessions · one per week',
+  day: 'Saturdays',
+  time: '8:00 PM (BST)',
+  sessionLength: '1.5 – 2 hours',
+  platform: 'Zoom',
+  audience: 'Undergraduate & MSc students',
+  scheduleUrl:
+    'https://workshop.researchustad.org/research-foundation-course-2026/course-module#schedule',
+  scheduleNote: 'Schedule is tentative and may change.',
+};
+
+/* ------------------------------------------------------------------ */
+/* Speakers (roles exactly as listed on the course page)               */
+/* ------------------------------------------------------------------ */
+
+export const speakers: Record<'anichur' | 'musa', FcSpeaker> = {
+  anichur: {
+    name: 'Anichur Rahman',
+    role: 'Keynote Speaker',
+    designations: [
+      'Founder & CEO, Research Ustad',
+      'PhD Student, Georgia Southern University, USA',
+    ],
+    image: '/images/anichur-rahman.png',
+    highlights: [
+      { label: 'Publications', value: '75+', detail: 'Peer-reviewed' },
+      { label: 'Citations', value: '4,800+', detail: 'h-index 32' },
+      {
+        label: 'Recognition',
+        value: 'Top 2% Scientist',
+        detail: 'Elsevier–Stanford list · 2024–2026',
+      },
+      {
+        label: 'Fellowship',
+        value: 'Presidential Doctoral Research Fellow',
+        detail: 'Georgia Southern University · 2026–27',
+      },
+    ],
+    focus: ['AI', 'Cybersecurity', 'Blockchain', 'Smart healthcare'],
+  },
+  musa: {
+    name: 'Dr. Abu Saleh Musa Miah',
+    role: 'Guest Speaker',
+    designations: [
+      'Advisor, Research Ustad',
+      'Postdoctoral Researcher, The University of Aizu, Japan',
+    ],
+    // Add a photo at /public/images/fc-batch01/speakers/musa-miah.png
+    // and set `image` to show it instead of the monogram.
+    highlights: [
+      {
+        label: 'Current position',
+        value: 'Postdoctoral Researcher',
+        detail: 'The University of Aizu, Japan',
+      },
+      {
+        label: 'Role at Research Ustad',
+        value: 'Advisor',
+      },
+      {
+        label: 'In this course',
+        value: 'Guest speaker · Session 01',
+        detail: 'Also keynote speaker in Session 03 (Methodology Design & Proposal)',
+      },
+    ],
+    focus: [
+      'Gesture & sign-language recognition',
+      'Brain–computer interfaces (SSVEP)',
+      'Medical image analysis',
+    ],
+  },
+};
+
+/* ------------------------------------------------------------------ */
+/* The five classes                                                    */
+/* ------------------------------------------------------------------ */
+
+export const fcClasses: FcClassCard[] = [
+  {
+    slug: 'class-01',
+    number: 1,
+    shortTitle: 'Research Overview',
+    title: 'Research Mindset and the Complete Research Journey',
+    date: 'Sat, 19 Dec 2026',
+    topics: [
+      'What research is & why it matters',
+      'Types & quality of research',
+      'Workflow, ethics & career roadmap',
+    ],
+    keynote: 'Anichur Rahman',
+    guest: 'Dr. Abu Saleh Musa Miah',
+    status: 'available',
+    href: '/fc-batch01/class-01',
+  },
+  {
+    slug: 'class-02',
+    number: 2,
+    shortTitle: 'Topic Selection & Literature Review',
+    title:
+      'Finding a Research Topic and Conducting a Meaningful Literature Review',
+    date: 'Sat, 26 Dec 2026',
+    topics: [
+      'From broad area to feasible topic',
+      'Research gaps, questions & hypotheses',
+      'Database search & the three-pass method',
+    ],
+    keynote: 'Dipanjali Kundu',
+    guest: 'Md. Jahidul Islam',
+    status: 'coming-soon',
+  },
+  {
+    slug: 'class-03',
+    number: 3,
+    shortTitle: 'Methodology Design & Proposal',
+    title: 'Designing a Research Methodology and Developing a Thesis Proposal',
+    date: 'Sat, 2 Jan 2027',
+    topics: [
+      'Qualitative, quantitative & mixed methods',
+      'Sampling, instruments, validity & bias',
+      'Writing a thesis proposal',
+    ],
+    keynote: 'Dr. Abu Saleh Musa Miah',
+    guest: 'NHM Arafat',
+    status: 'coming-soon',
+  },
+  {
+    slug: 'class-04',
+    number: 4,
+    shortTitle: 'AI, ML & Experimental Research',
+    title:
+      'Introducing AI/ML, Data Science and Data Analytics using Python: Experimental Design',
+    date: 'Sat, 9 Jan 2027',
+    topics: [
+      'AI, ML, DL & cybersecurity research',
+      'Datasets, preprocessing & evaluation metrics',
+      'Live Python analysis demo',
+    ],
+    keynote: 'Mahir & Tashrif',
+    guest: 'Anichur Rahman',
+    status: 'coming-soon',
+  },
+  {
+    slug: 'class-05',
+    number: 5,
+    shortTitle: 'AI-Powered Research Workflow',
+    title:
+      'How to Use Technological Tools and Live Prompt Engineering for Researchers',
+    date: 'Sat, 16 Jan 2027',
+    topics: [
+      'Responsible AI use in research',
+      'Literature tools, Overleaf & profiles',
+      'Building an AI-assisted workflow',
+    ],
+    keynote: 'Md. Jahidul Islam',
+    guest: 'Saikat Islam Khan',
+    status: 'coming-soon',
+  },
+];
