@@ -23,6 +23,7 @@ import {
   ThreePass,
 } from './layouts/GrowthSlides';
 import { ActivityFiner, ActivityGoal, ActivitySort } from './layouts/ActivitySlides';
+import { Icebreaker } from './layouts/IcebreakerSlideView';
 
 /** Maps a Batch-01 slide to its layout. Shared by every class deck. */
 export default function FcSlideRenderer({ slide }: { slide: FcSlide }) {
@@ -33,6 +34,8 @@ export default function FcSlideRenderer({ slide }: { slide: FcSlide }) {
       return <Speakers slide={slide} />;
     case 'outcomes':
       return <Outcomes slide={slide} />;
+    case 'icebreaker':
+      return <Icebreaker slide={slide} />;
     case 'section':
       return <Section slide={slide} />;
     case 'definition':

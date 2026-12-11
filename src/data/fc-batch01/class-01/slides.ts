@@ -8,6 +8,7 @@
 
 import type { FcDeckMeta, FcSlide } from '../types';
 import { fcCourse, speakers } from '../course';
+import { class01Icebreaker } from './icebreaker';
 
 export const class01Meta: FcDeckMeta = {
   slug: 'class-01',
@@ -168,6 +169,11 @@ export const class01Slides: FcSlide[] = [
     notes:
       'Point out that every topic here maps to the official course module. Mention the three activities so people stay engaged.',
   },
+
+  /* ================================================================ */
+  /* Ice-breaker (live responses)                                     */
+  /* ================================================================ */
+  class01Icebreaker,
 
   /* ================================================================ */
   /* PART 01 — Understanding research                                 */

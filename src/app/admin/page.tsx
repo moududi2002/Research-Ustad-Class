@@ -10,7 +10,8 @@ import PollCard from '@/components/admin/PollCard';
 import { useAdminPolls } from '@/hooks/useAdminPolls';
 import { getAdminToken } from '@/lib/admin-api';
 import { getSocket } from '@/lib/socket';
-import { FiRefreshCw, FiAlertCircle, FiPlus, FiX } from 'react-icons/fi';
+import { FiRefreshCw, FiAlertCircle, FiPlus, FiX, FiRadio, FiChevronRight } from 'react-icons/fi';
+import Link from 'next/link';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, '') ?? '';
 
@@ -171,6 +172,25 @@ function Dashboard() {
   return (
     <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
       <AttendanceManagement />
+
+      {/* Research Foundation Course — Batch 01 live ice-breaker */}
+      <Link
+        href="/admin/fc-batch01"
+        className="mb-8 flex items-center gap-4 rounded-2xl border border-border bg-surface p-5 shadow-sm transition-colors hover:border-accent!"
+      >
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent text-white">
+          <FiRadio className="h-5 w-5" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-serif text-lg font-semibold text-foreground">
+            Research Foundation Course · Batch 01
+          </span>
+          <span className="block text-sm text-foreground-muted">
+            Class 01 live ice-breaker — start responses, set the timer, see live counts
+          </span>
+        </span>
+        <FiChevronRight className="h-5 w-5 text-foreground-subtle" />
+      </Link>
 
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>

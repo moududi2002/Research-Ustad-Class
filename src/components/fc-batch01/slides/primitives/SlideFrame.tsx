@@ -18,6 +18,10 @@ interface Props {
   children: ReactNode;
   /** hide header/footer chrome (cover, section slides) */
   bare?: boolean;
+  /** skip the eyebrow/title header but keep the footer */
+  noHeader?: boolean;
+  /** rendered over the whole 1280×720 canvas (modals inside a slide) */
+  overlay?: ReactNode;
   className?: string;
   bodyClassName?: string;
 }
@@ -33,6 +37,8 @@ export default function SlideFrame({
   aside,
   children,
   bare = false,
+  noHeader = false,
+  overlay,
   className,
   bodyClassName,
 }: Props) {
@@ -52,6 +58,7 @@ export default function SlideFrame({
         children
       ) : (
         <>
+          {!noHeader && (
           <header className="relative z-10 flex items-end justify-between gap-8 px-16 pt-11">
             <div className="min-w-0">
               {eyebrow && (
@@ -72,6 +79,7 @@ export default function SlideFrame({
             </div>
             {aside}
           </header>
+          )}
 
           <div
             className={cn(
@@ -99,6 +107,7 @@ export default function SlideFrame({
           </footer>
         </>
       )}
+      {overlay}
     </div>
   );
 }
