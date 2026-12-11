@@ -12,3 +12,10 @@ export {
   CLASS02_ACTIVITY2,
   CLASS02_ACTIVITY3,
 } from './class-02/activities';
+export { class03Meta, class03Slides } from './class-03/slides';
+export {
+  CLASS03_ICEBREAKER,
+  CLASS03_ACTIVITY1,
+  CLASS03_ACTIVITY2,
+  CLASS03_ACTIVITY3,
+} from './class-03/activities';

@@ -69,8 +69,10 @@ export default function ActivityAdmin({
 
   const status = view?.status ?? 'idle';
   const accepting = status === 'live' && (secs ?? 0) > 0;
-  const isFiner = view?.kind === 'finer';
-  const finerItems = view?.finer?.items ?? [];
+  const isFiner = view?.kind === 'finer' || view?.kind === 'speed-quiz' || view?.kind === 'design-swap';
+  const finerItems: unknown[] =
+    view?.kind === 'design-swap' ? [0, 1] : (view?.finer?.items ?? view?.speed?.items ?? []);
+  const isSwap = view?.kind === 'design-swap';
   const current = view?.currentIndex ?? -1;
 
   return (
@@ -100,7 +102,7 @@ export default function ActivityAdmin({
               <StatusBadge status={status} accepting={accepting} />
               {isFiner && status === 'live' && (
                 <span className="text-sm text-foreground-muted">
-                  Question {current + 1} of {finerItems.length}
+                  {isSwap ? (current === 0 ? 'Phase 1 · groups design' : 'Phase 2 · swap & review') : `Question ${current + 1} of ${finerItems.length}`}
                 </span>
               )}
               {status === 'live' && (
@@ -153,7 +155,7 @@ export default function ActivityAdmin({
                 </Action>
               ) : isFiner ? (
                 <Action primary icon={current >= finerItems.length - 1 ? <FiCheck /> : <FiChevronRight />} busy={busy === 'next'} onClick={() => run('next', () => activityAdmin(slug, 'next'))}>
-                  {current >= finerItems.length - 1 ? 'Finish' : 'Next question'}
+                  {current >= finerItems.length - 1 ? 'Finish' : isSwap ? 'Start swap & review' : 'Next question'}
                 </Action>
               ) : null}
               <Action icon={<FiClock />} busy={busy === 'timer'} disabled={status !== 'live'} onClick={() => run('timer', () => activityAdmin(slug, 'timer', { durationSec: dur }))}>
@@ -165,7 +167,7 @@ export default function ActivityAdmin({
               <Action icon={<FiSquare />} busy={busy === 'end'} disabled={status !== 'live'} onClick={() => run('end', () => activityAdmin(slug, 'end'))}>
                 End
               </Action>
-              {view?.kind !== 'goal-card' && view?.kind !== 'gap-matrix' && (
+              {(view?.kind === 'quiz' || view?.kind === 'finer' || view?.kind === 'speed-quiz' || view?.kind === 'flaw-spot') && (
                 <Action icon={<FiEye />} busy={busy === 'revall'} onClick={() => run('revall', () => activityAdmin(slug, 'reveal', { all: true, revealed: true }))}>
                   Reveal all answers
                 </Action>
@@ -278,10 +280,50 @@ export default function ActivityAdmin({
           );
         })}
 
+      {view?.admin.leaderboard && (
+        <Box>
+          <h2 className="font-serif text-lg">Leaderboard · {view.admin.leaderboard.length} players</h2>
+          <p className="text-xs text-foreground-subtle">Points count only after you reveal a question’s answer.</p>
+          <ol className="mt-3 space-y-1 text-sm">
+            {view.admin.leaderboard.map((r) => (
+              <li key={`${r.rank}-${r.name}`} className="flex justify-between border-b border-border py-1.5">
+                <span>
+                  <span className="mr-2 font-mono text-foreground-subtle">{r.rank}.</span>
+                  {r.name}
+                </span>
+                <span className="font-mono font-semibold">{r.score}</span>
+              </li>
+            ))}
+          </ol>
+        </Box>
+      )}
+
+      {view?.spot && (
+        <Box>
+          <h2 className="font-serif text-lg">Flagged lines · {view.spot.submissions} submissions</h2>
+          <ul className="mt-3 space-y-1.5 text-sm">
+            {view.spot.lines.map((l, i) => (
+              <li key={l.id} className="flex items-center gap-3 border-b border-border py-1.5">
+                <span className="font-mono text-xs text-foreground-subtle">Q{i + 1}</span>
+                <span className="flex-1">{l.text}</span>
+                <span className="font-mono font-semibold">{l.flagged}%</span>
+                <button
+                  type="button"
+                  onClick={() => run(`rev-${l.id}`, () => activityAdmin(slug, 'reveal', { itemId: l.id, revealed: !view.revealed.includes(l.id) }))}
+                  className={cn('rounded-full border px-2.5 py-1 text-xs font-semibold', view.revealed.includes(l.id) ? 'border-accent! bg-accent-soft text-accent' : 'border-border')}
+                >
+                  {view.revealed.includes(l.id) ? 'Revealed' : 'Reveal'}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Box>
+      )}
+
       {view?.admin.cards && (
         <Box>
           <h2 className="font-serif text-lg">
-            {view.kind === 'gap-matrix' ? 'Group analyses' : 'Goal cards'} · {view.admin.cards.length}
+            {view.kind === 'gap-matrix' ? 'Group analyses' : view.kind === 'design-swap' ? 'Group designs' : 'Goal cards'} · {view.admin.cards.length}
           </h2>
           {view.admin.cards.length === 0 ? (
             <p className="mt-2 text-sm text-foreground-subtle">No cards yet.</p>
@@ -301,6 +343,10 @@ export default function ActivityAdmin({
                           <b>Topic:</b> {c.values.topic}
                         </p>
                       </>
+                    ) : view.kind === 'design-swap' ? (
+                      <p className="text-foreground-muted">
+                        Scenario {c.values.scenario} · {c.values.rq}
+                      </p>
                     ) : (
                       <p className="text-foreground-muted">
                         {c.values.area} · {c.values.problem}
