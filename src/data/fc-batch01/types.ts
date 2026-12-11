@@ -110,6 +110,28 @@ export interface OutcomesSlide extends Base {
   footer: string;
 }
 
+export interface IcebreakerSlide extends Base {
+  kind: 'icebreaker';
+  /** backend session slug */
+  slug: string;
+  /** student answer page, e.g. /fc-batch01/class-01/join */
+  joinPath: string;
+  banner: { title: string; subtitle: string; line: string };
+  introduce: { title: string; points: string[]; note: string };
+  experience: {
+    questionId: string;
+    title: string;
+    prompt: string;
+    options: { id: string; label: string }[];
+  };
+  interest: {
+    questionId: string;
+    title: string;
+    options: { id: string; label: string }[];
+  };
+  dream: { questionId: string; title: string; prompt: string; closing: string };
+}
+
 export interface SectionSlide extends Base {
   kind: 'section';
   part: string;
@@ -353,6 +375,7 @@ export type FcSlide =
   | CoverSlide
   | SpeakersSlide
   | OutcomesSlide
+  | IcebreakerSlide
   | SectionSlide
   | DefinitionSlide
   | CompareSlide

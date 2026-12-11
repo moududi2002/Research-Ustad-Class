@@ -20,6 +20,7 @@ import { PdfModule } from '@/pdf/pdf.module';
 import { WorkshopDbModule } from './workshop-db/workshop-db.module';
 
 import { AttendanceModule } from './attendance/attendance.module';
+import { FcBatch01IcebreakerModule } from './fc-batch01/icebreaker/icebreaker.module';
 
 
 @Module({
@@ -71,6 +72,7 @@ import { AttendanceModule } from './attendance/attendance.module';
 
     WorkshopDbModule,
     AttendanceModule,
+    FcBatch01IcebreakerModule,
 
   ],
   providers: [
