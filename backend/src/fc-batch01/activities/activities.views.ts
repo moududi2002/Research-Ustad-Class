@@ -34,9 +34,14 @@ export interface GoalCardView {
   createdAt: string;
 }
 
+export interface GapCardView extends GoalCardView {
+  /** instructor marked the evidence as checked */
+  verified: boolean;
+}
+
 export interface ActivityPublicView {
   slug: string;
-  kind: 'quiz' | 'finer' | 'goal-card';
+  kind: 'quiz' | 'finer' | 'goal-card' | 'gap-matrix';
   title: string;
   status: ActivityStatus;
   currentIndex: number;
@@ -49,6 +54,13 @@ export interface ActivityPublicView {
   quiz?: { options: { id: string; label: string; hint: string }[]; items: QuizItemView[] };
   finer?: { items: FinerItemView[] };
   goal?: { fields: { key: string; label: string; maxLength: number }[]; cards: GoalCardView[] };
+  gap?: {
+    papers: { id: string; label: string }[];
+    fields: { key: string; label: string; maxLength: number; evidence?: boolean }[];
+    cards: GapCardView[];
+    /** only after the presenter reveals the answer key */
+    modelAnswer?: { gap: string; type: string; evidence: string }[];
+  };
   /** this browser's own answers (only with clientToken) */
   mine?: Record<string, Record<string, string>>;
 }
@@ -57,7 +69,7 @@ export interface ActivityAdminView extends ActivityPublicView {
   admin: {
     participants: number;
     quizCounts?: Record<string, Record<string, number>>;
-    cards?: (GoalCardView & { hidden: boolean })[];
+    cards?: (GoalCardView & { hidden: boolean; verified?: boolean })[];
   };
 }
 

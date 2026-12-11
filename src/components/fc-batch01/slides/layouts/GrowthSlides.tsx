@@ -25,6 +25,7 @@ import SlideFrame from '../primitives/SlideFrame';
 import Reveal from '../primitives/Reveal';
 import Icon from '../primitives/Icon';
 import Sources from '../primitives/Sources';
+import { useDeckMode } from '../primitives/DeckMode';
 
 /* ------------------------------------------------------------------ */
 /* Challenges → solutions                                              */
@@ -298,6 +299,8 @@ export function Takeaways({ slide }: { slide: TakeawaysSlide }) {
 /* ------------------------------------------------------------------ */
 
 export function Closing({ slide }: { slide: ClosingSlide }) {
+  const { meta } = useDeckMode();
+  const session = meta.session;
   return (
     <SlideFrame bare>
       <div className="absolute inset-0 bg-gradient-to-br from-accent-soft via-background to-background" />
@@ -356,7 +359,7 @@ export function Closing({ slide }: { slide: ClosingSlide }) {
                   {slide.website.replace(/^https?:\/\//, '')}
                   <FiExternalLink className="h-3.5 w-3.5" aria-hidden />
                 </a>
-                <p className="mt-1 text-[13px] text-foreground-subtle">Thank you for joining Session 01.</p>
+                <p className="mt-1 text-[13px] text-foreground-subtle">Thank you for joining {session}.</p>
               </div>
             </div>
           </Reveal>

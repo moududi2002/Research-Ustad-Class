@@ -4,6 +4,8 @@
 // Kept separate from src/types/slide.ts so the older workshop decks
 // are never affected by changes made here.
 
+import type { Class02Slide } from './class-02/slide-types';
+
 /** Icon keys understood by components/fc-batch01/slides/primitives/Icon */
 export type FcIconName =
   | 'spark'
@@ -409,7 +411,8 @@ export type FcSlide =
   | ActivityGoalSlide
   | TakeawaysSlide
   | ClosingSlide
-  | ReferencesSlide;
+  | ReferencesSlide
+  | Class02Slide;
 
 export interface FcDeckMeta {
   slug: string;

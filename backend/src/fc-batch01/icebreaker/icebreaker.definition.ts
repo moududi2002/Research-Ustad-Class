@@ -5,6 +5,8 @@
 // page and the API can never drift apart. Keep the option ids in sync
 // with src/data/fc-batch01/class-01/icebreaker.ts in the frontend.
 
+import { CLASS02_ICEBREAKER } from './definitions/class-02.icebreaker';
+
 export type IcebreakerQuestionType = 'single' | 'text';
 
 export interface IcebreakerQuestion {
@@ -71,6 +73,7 @@ export const FC_BATCH01_ICEBREAKERS: IcebreakerDefinition[] = [
       },
     ],
   },
+  CLASS02_ICEBREAKER,
 ];
 
 export function findIcebreakerDefinition(
