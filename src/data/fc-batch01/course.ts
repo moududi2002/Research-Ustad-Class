@@ -38,8 +38,8 @@ export const speakers: Record<'anichur' | 'musa' | 'dipanjali' | 'jahidul', FcSp
     ],
     image: '/images/anichur-rahman.png',
     highlights: [
-      { label: 'Publications', value: '75+', detail: 'Peer-reviewed' },
-      { label: 'Citations', value: '4,800+', detail: 'h-index 32' },
+      { label: 'Publications', value: '90+', detail: 'Peer-reviewed' },
+      { label: 'Citations', value: '5000+', detail: 'h-index 32' },
       {
         label: 'Recognition',
         value: 'Top 2% Scientist',
@@ -62,6 +62,7 @@ export const speakers: Record<'anichur' | 'musa' | 'dipanjali' | 'jahidul', FcSp
     ],
     // Add a photo at /public/images/fc-batch01/speakers/musa-miah.png
     // and set `image` to show it instead of the monogram.
+    image: '/images/fc-batch01/speakers/musa-miah.png',
     highlights: [
       {
         label: 'Current position',

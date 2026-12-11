@@ -73,7 +73,7 @@ export const class02Slides: FcSlide[] = [
     date: 'Saturday, 26 December 2026',
     time: '8:00 PM (BST)',
     speakers: [speakers.dipanjali.name, speakers.jahidul.name],
-    background: '/images/fc-batch01/class-02/cover.png',
+    background: '/images/fc-batch01/class-02/cover.svg',
     notes:
       'Welcome back. Quick recap of Session 01 (research mindset, FINER, research goal card). Today we move from “I am interested in X” to “this is my topic, and here is the evidence that it is worth studying”. By the end every group will have found one evidence-backed research gap.',
   },
