@@ -36,7 +36,7 @@ export const speakers: Record<'anichur' | 'musa' | 'dipanjali' | 'jahidul' | 'ar
       'Founder & CEO, Research Ustad',
       'PhD Student, Georgia Southern University, USA',
     ],
-    image: '/images/anichur-rahman.png',
+    image: '/images/fc-batch01/speakers/anichur-rahman.png',
     highlights: [
       { label: 'Publications', value: '90+', detail: 'Peer-reviewed' },
       { label: 'Citations', value: '5000+', detail: 'h-index 32' },
@@ -92,6 +92,7 @@ export const speakers: Record<'anichur' | 'musa' | 'dipanjali' | 'jahidul' | 'ar
     name: 'Dipanjali Kundu',
     role: 'Keynote Speaker',
     designations: ['Advisor, Research Ustad', 'Lecturer, Dept. of CSE, NITER'],
+    image: '/images/fc-batch01/speakers/dkundu.png',
     highlights: [
       {
         label: 'Current position',
@@ -112,6 +113,7 @@ export const speakers: Record<'anichur' | 'musa' | 'dipanjali' | 'jahidul' | 'ar
     name: 'NHM Arafat',
     role: 'Guest Speaker',
     designations: ['Mentor, Research Ustad', 'Ph.D. Candidate, University of Toledo, USA'],
+    image: '/images/fc-batch01/speakers/N-H-M-Arafat.png',
     highlights: [
       { label: 'Doctoral study', value: 'Ph.D. Candidate', detail: 'University of Toledo, USA' },
       { label: 'Role at Research Ustad', value: 'Mentor' },
@@ -125,6 +127,7 @@ export const speakers: Record<'anichur' | 'musa' | 'dipanjali' | 'jahidul' | 'ar
       'Advisor, Research Ustad',
       'Ph.D. Student (Applied Computing), Georgia Southern University, USA',
     ],
+    image: '/images/fc-batch01/speakers/jahidul-islam.png',
     highlights: [
       {
         label: 'Doctoral study',
