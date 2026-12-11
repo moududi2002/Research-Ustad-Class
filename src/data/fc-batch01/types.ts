@@ -73,6 +73,13 @@ export interface FcClassCard {
 /* Slides                                                              */
 /* ------------------------------------------------------------------ */
 
+/** Ties an activity slide to its live backend session. */
+export interface LiveLink {
+  slug: string;
+  /** student page reached from the QR code */
+  joinPath: string;
+}
+
 interface Base {
   id: string;
   /** Short label used in the overview grid and the footer. */
@@ -161,6 +168,7 @@ export interface CompareSlide extends Base {
 }
 
 export interface ActivitySortSlide extends Base {
+  live?: LiveLink;
   kind: 'activity-sort';
   activity: number;
   title: string;
@@ -237,6 +245,7 @@ export interface FinerSlide extends Base {
 }
 
 export interface ActivityFinerSlide extends Base {
+  live?: LiveLink;
   kind: 'activity-finer';
   activity: number;
   title: string;
@@ -337,6 +346,7 @@ export interface RoadmapSlide extends Base {
 }
 
 export interface ActivityGoalSlide extends Base {
+  live?: LiveLink;
   kind: 'activity-goal';
   activity: number;
   title: string;

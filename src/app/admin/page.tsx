@@ -186,7 +186,7 @@ function Dashboard() {
             Research Foundation Course · Batch 01
           </span>
           <span className="block text-sm text-foreground-muted">
-            Class 01 live ice-breaker — start responses, set the timer, see live counts
+            Class 01 live ice-breaker &amp; activities — start, timer, reveal, live counts
           </span>
         </span>
         <FiChevronRight className="h-5 w-5 text-foreground-subtle" />

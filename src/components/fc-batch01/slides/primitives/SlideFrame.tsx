@@ -46,6 +46,7 @@ export default function SlideFrame({
 
   return (
     <div
+      data-fc-stage
       className={cn(
         'relative flex flex-col overflow-hidden bg-background text-foreground',
         className,
