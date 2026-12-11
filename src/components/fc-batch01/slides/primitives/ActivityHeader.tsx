@@ -10,20 +10,27 @@ export default function ActivityHeader({
   title,
   instruction,
   minutes,
+  status,
+  aside,
 }: {
   activity: number;
   title: string;
   instruction: string;
   minutes: number;
+  /** live status pill shown next to the activity badge */
+  status?: React.ReactNode;
+  /** e.g. the QR badge, shown left of the minutes box */
+  aside?: React.ReactNode;
 }) {
   return (
     <div className="flex items-start justify-between gap-10">
       <div className="min-w-0">
-        <Reveal from="left">
+        <Reveal from="left" className="flex items-center gap-2.5">
           <span className="inline-flex items-center gap-2 rounded-full bg-highlight/10 px-3 py-1 text-[12px] font-bold uppercase tracking-[0.18em] text-highlight">
             <FiUsers className="h-3.5 w-3.5" aria-hidden />
             Activity {String(activity).padStart(2, '0')} of 03
           </span>
+          {status}
         </Reveal>
         <Reveal delay={0.05}>
           <h2 className="mt-3 font-serif text-[40px] font-medium leading-tight tracking-tight">
@@ -36,7 +43,8 @@ export default function ActivityHeader({
           </p>
         </Reveal>
       </div>
-      <Reveal delay={0.15} from="scale">
+      <Reveal delay={0.15} from="scale" className="flex shrink-0 items-start gap-3">
+        {aside}
         <div className="flex h-[92px] w-[92px] shrink-0 flex-col items-center justify-center rounded-2xl border border-highlight/30! bg-surface text-highlight shadow-sm">
           <FiClock className="h-5 w-5" aria-hidden />
           <span className="mt-1 font-mono text-[22px] font-semibold leading-none">

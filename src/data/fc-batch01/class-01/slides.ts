@@ -9,6 +9,7 @@
 import type { FcDeckMeta, FcSlide } from '../types';
 import { fcCourse, speakers } from '../course';
 import { class01Icebreaker } from './icebreaker';
+import { CLASS01_ACTIVITY1, CLASS01_ACTIVITY2, CLASS01_ACTIVITY3 } from './activities';
 
 export const class01Meta: FcDeckMeta = {
   slug: 'class-01',
@@ -238,9 +239,10 @@ export const class01Slides: FcSlide[] = [
     kind: 'activity-sort',
     label: 'Activity 1',
     activity: 1,
+    live: CLASS01_ACTIVITY1,
     title: 'Search or Research?',
     instruction:
-      'Read each question. Vote in the chat: S for search, R for research. Then click a card to reveal the answer.',
+      'Scan the QR and answer all six on your phone. Then we reveal the answers one by one.',
     minutes: 5,
     items: [
       {
@@ -503,9 +505,10 @@ export const class01Slides: FcSlide[] = [
     kind: 'activity-finer',
     label: 'Activity 2',
     activity: 2,
+    live: CLASS01_ACTIVITY2,
     title: 'FINER Check',
     instruction:
-      'Pick a question. As a group, tick the FINER letters you think it passes — then reveal our verdict and compare.',
+      'Scan the QR and mark every FINER letter Yes, No or Unsure. Then we reveal the verdict and why.',
     minutes: 7,
     candidates: [
       {
@@ -774,9 +777,10 @@ export const class01Slides: FcSlide[] = [
     kind: 'activity-goal',
     label: 'Activity 3',
     activity: 3,
+    live: CLASS01_ACTIVITY3,
     title: 'Map Your Research Goal',
     instruction:
-      'Answer the six questions for yourself. Your answers build a research-goal card you can screenshot and keep.',
+      'Scan the QR, answer the six questions and submit — your research-goal card appears on your phone to save as an image.',
     minutes: 10,
     fields: [
       { key: 'area', question: 'Which academic field interests you the most?', placeholder: 'e.g. Artificial Intelligence' },

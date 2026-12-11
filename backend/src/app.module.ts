@@ -21,6 +21,7 @@ import { WorkshopDbModule } from './workshop-db/workshop-db.module';
 
 import { AttendanceModule } from './attendance/attendance.module';
 import { FcBatch01IcebreakerModule } from './fc-batch01/icebreaker/icebreaker.module';
+import { FcBatch01ActivitiesModule } from './fc-batch01/activities/activities.module';
 
 
 @Module({
@@ -73,6 +74,7 @@ import { FcBatch01IcebreakerModule } from './fc-batch01/icebreaker/icebreaker.mo
     WorkshopDbModule,
     AttendanceModule,
     FcBatch01IcebreakerModule,
+    FcBatch01ActivitiesModule,
 
   ],
   providers: [

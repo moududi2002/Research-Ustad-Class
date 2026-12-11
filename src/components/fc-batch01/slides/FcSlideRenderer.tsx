@@ -22,7 +22,9 @@ import {
   Takeaways,
   ThreePass,
 } from './layouts/GrowthSlides';
-import { ActivityFiner, ActivityGoal, ActivitySort } from './layouts/ActivitySlides';
+import { ActivitySort } from './layouts/activities/Activity1Slide';
+import { ActivityFiner } from './layouts/activities/Activity2Slide';
+import { ActivityGoal } from './layouts/activities/Activity3Slide';
 import { Icebreaker } from './layouts/IcebreakerSlideView';
 
 /** Maps a Batch-01 slide to its layout. Shared by every class deck. */
