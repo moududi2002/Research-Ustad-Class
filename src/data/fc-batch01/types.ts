@@ -5,6 +5,7 @@
 // are never affected by changes made here.
 
 import type { Class02Slide } from './class-02/slide-types';
+import type { Class03Slide } from './class-03/slide-types';
 
 /** Icon keys understood by components/fc-batch01/slides/primitives/Icon */
 export type FcIconName =
@@ -412,7 +413,8 @@ export type FcSlide =
   | TakeawaysSlide
   | ClosingSlide
   | ReferencesSlide
-  | Class02Slide;
+  | Class02Slide
+  | Class03Slide;
 
 export interface FcDeckMeta {
   slug: string;

@@ -27,10 +27,12 @@ import { ActivityFiner } from './layouts/activities/Activity2Slide';
 import { ActivityGoal } from './layouts/activities/Activity3Slide';
 import { Icebreaker } from './layouts/IcebreakerSlideView';
 import Class02Renderer, { isClass02Slide } from './layouts/class-02/Class02Renderer';
+import Class03Renderer, { isClass03Slide } from './layouts/class-03/Class03Renderer';
 
 /** Maps a Batch-01 slide to its layout. Shared by every class deck. */
 export default function FcSlideRenderer({ slide }: { slide: FcSlide }) {
   if (isClass02Slide(slide)) return <Class02Renderer slide={slide} />;
+  if (isClass03Slide(slide)) return <Class03Renderer slide={slide} />;
   switch (slide.kind) {
     case 'cover':
       return <Cover slide={slide} />;
