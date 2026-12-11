@@ -5,3 +5,10 @@ export { class01Meta, class01Slides } from './class-01/slides';
 export type * from './types';
 export { class01Icebreaker, CLASS01_ICEBREAKER_SLUG, CLASS01_JOIN_PATH } from './class-01/icebreaker';
 export type * from './live/types';
+export { class02Meta, class02Slides } from './class-02/slides';
+export {
+  CLASS02_ICEBREAKER,
+  CLASS02_ACTIVITY1,
+  CLASS02_ACTIVITY2,
+  CLASS02_ACTIVITY3,
+} from './class-02/activities';

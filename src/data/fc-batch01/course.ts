@@ -28,7 +28,7 @@ export const fcCourse = {
 /* Speakers (roles exactly as listed on the course page)               */
 /* ------------------------------------------------------------------ */
 
-export const speakers: Record<'anichur' | 'musa', FcSpeaker> = {
+export const speakers: Record<'anichur' | 'musa' | 'dipanjali' | 'jahidul', FcSpeaker> = {
   anichur: {
     name: 'Anichur Rahman',
     role: 'Keynote Speaker',
@@ -84,6 +84,49 @@ export const speakers: Record<'anichur' | 'musa', FcSpeaker> = {
       'Medical image analysis',
     ],
   },
+  // Session 02. Roles as listed on the course page; position, degree and
+  // interests from her NITER faculty profile
+  // (https://niter.edu.bd/member-profile/dipanjali-kundu).
+  dipanjali: {
+    name: 'Dipanjali Kundu',
+    role: 'Keynote Speaker',
+    designations: ['Advisor, Research Ustad', 'Lecturer, Dept. of CSE, NITER'],
+    highlights: [
+      {
+        label: 'Current position',
+        value: 'Lecturer, Computer Science & Engineering',
+        detail: 'National Institute of Textile Engineering and Research (NITER) · since 2020',
+      },
+      {
+        label: 'Education',
+        value: 'B.Sc. in CSE',
+        detail: 'Chittagong University of Engineering & Technology (CUET)',
+      },
+      { label: 'Role at Research Ustad', value: 'Advisor' },
+    ],
+    focus: ['Internet of Things', 'Machine learning & AI', 'Blockchain', 'Data security', 'Data science'],
+  },
+  jahidul: {
+    name: 'Md. Jahidul Islam',
+    role: 'Guest Speaker',
+    designations: [
+      'Advisor, Research Ustad',
+      'Ph.D. Student (Applied Computing), Georgia Southern University, USA',
+    ],
+    highlights: [
+      {
+        label: 'Doctoral study',
+        value: 'Ph.D. in Applied Computing',
+        detail: 'Georgia Southern University, USA',
+      },
+      { label: 'Role at Research Ustad', value: 'Advisor' },
+      {
+        label: 'In this course',
+        value: 'Guest speaker · Session 02',
+        detail: 'Also keynote speaker in Session 05 (AI-powered research workflow)',
+      },
+    ],
+  },
 };
 
 /* ------------------------------------------------------------------ */
@@ -121,7 +164,8 @@ export const fcClasses: FcClassCard[] = [
     ],
     keynote: 'Dipanjali Kundu',
     guest: 'Md. Jahidul Islam',
-    status: 'coming-soon',
+    status: 'available',
+    href: '/fc-batch01/class-02',
   },
   {
     slug: 'class-03',

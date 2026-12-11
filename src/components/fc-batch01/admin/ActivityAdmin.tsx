@@ -1,7 +1,7 @@
 // src/components/fc-batch01/admin/ActivityAdmin.tsx
 'use client';
 
-// Admin control for one live activity (quiz / FINER / goal cards).
+// Admin control for one live activity (quiz / FINER / goal cards / gap matrix).
 
 import Link from 'next/link';
 import { useState } from 'react';
@@ -165,9 +165,14 @@ export default function ActivityAdmin({
               <Action icon={<FiSquare />} busy={busy === 'end'} disabled={status !== 'live'} onClick={() => run('end', () => activityAdmin(slug, 'end'))}>
                 End
               </Action>
-              {view?.kind !== 'goal-card' && (
+              {view?.kind !== 'goal-card' && view?.kind !== 'gap-matrix' && (
                 <Action icon={<FiEye />} busy={busy === 'revall'} onClick={() => run('revall', () => activityAdmin(slug, 'reveal', { all: true, revealed: true }))}>
                   Reveal all answers
+                </Action>
+              )}
+              {view?.kind === 'gap-matrix' && (
+                <Action icon={<FiEye />} busy={busy === 'key'} onClick={() => run('key', () => activityAdmin(slug, 'reveal', { itemId: '_key', revealed: !view.revealed.includes('_key') }))}>
+                  {view.revealed.includes('_key') ? 'Hide answer key on phones' : 'Send answer key to phones'}
                 </Action>
               )}
               <Action danger icon={<FiRefreshCw />} busy={busy === 'reset'} onClick={() => run('reset', () => activityAdmin(slug, 'reset'), 'Delete ALL responses and reset this activity?')}>
@@ -275,7 +280,9 @@ export default function ActivityAdmin({
 
       {view?.admin.cards && (
         <Box>
-          <h2 className="font-serif text-lg">Goal cards · {view.admin.cards.length}</h2>
+          <h2 className="font-serif text-lg">
+            {view.kind === 'gap-matrix' ? 'Group analyses' : 'Goal cards'} · {view.admin.cards.length}
+          </h2>
           {view.admin.cards.length === 0 ? (
             <p className="mt-2 text-sm text-foreground-subtle">No cards yet.</p>
           ) : (
@@ -284,10 +291,31 @@ export default function ActivityAdmin({
                 <li key={c.id} className="flex items-start gap-3 py-3 text-sm">
                   <div className={cn('flex-1', c.hidden && 'opacity-50 line-through')}>
                     <p className="font-semibold">{c.name}</p>
-                    <p className="text-foreground-muted">
-                      {c.values.area} · {c.values.problem}
-                    </p>
+                    {view.kind === 'gap-matrix' ? (
+                      <>
+                        <p className="text-foreground-muted">
+                          <b>Gap:</b> {c.values.gap}{' '}
+                          <span className="font-mono text-xs text-accent">[{c.values.gap__ev}]</span>
+                        </p>
+                        <p className="text-xs text-foreground-subtle">
+                          <b>Topic:</b> {c.values.topic}
+                        </p>
+                      </>
+                    ) : (
+                      <p className="text-foreground-muted">
+                        {c.values.area} · {c.values.problem}
+                      </p>
+                    )}
                   </div>
+                  {view.kind === 'gap-matrix' && (
+                    <button
+                      type="button"
+                      onClick={() => run(`v-${c.id}`, () => activityAdmin(slug, 'reveal', { itemId: c.id, revealed: !c.verified }))}
+                      className={cn('rounded-full border px-2.5 py-1 text-xs font-semibold', c.verified ? 'border-accent! bg-accent-soft text-accent' : 'border-border text-foreground-muted')}
+                    >
+                      {c.verified ? 'Evidence checked' : 'Mark evidence'}
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => run(`h-${c.id}`, () => activitySetHidden(slug, c.id, !c.hidden))}

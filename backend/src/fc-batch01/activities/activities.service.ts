@@ -44,6 +44,8 @@ export interface ActivityChangedEvent {
 
 const QUIZ_ITEM = '_all';
 const CARD_ITEM = '_card';
+const MATRIX_ITEM = '_matrix';
+const KEY_ITEM = '_key';
 
 @Injectable()
 export class ActivitiesService implements OnModuleInit, OnModuleDestroy {
@@ -171,7 +173,16 @@ export class ActivitiesService implements OnModuleInit, OnModuleDestroy {
   async reveal(slug: string, opts: { itemId?: string; all?: boolean; revealed?: boolean }) {
     const { session, def } = await this.load(slug);
     if (def.kind === 'goal-card') throw new BadRequestException('Nothing to reveal');
-    const ids = def.items.map((i) => i.id);
+    // gap-matrix: '_key' = model answer; a response id = "evidence verified" badge
+    const ids =
+      def.kind === 'gap-matrix'
+        ? [
+            KEY_ITEM,
+            ...(
+              await this.responseModel.find({ sessionSlug: slug, itemId: MATRIX_ITEM }, { _id: 1 }).lean()
+            ).map((r) => String(r._id)),
+          ]
+        : def.items.map((i) => i.id);
     const show = opts.revealed !== false;
 
     let target: string[];
@@ -280,6 +291,35 @@ export class ActivitiesService implements OnModuleInit, OnModuleDestroy {
           throw new BadRequestException('Please choose Yes, No or Unsure for every letter');
         }
         out[k] = v;
+      }
+      return out;
+    }
+
+    if (def.kind === 'gap-matrix') {
+      if (itemId !== MATRIX_ITEM) throw new BadRequestException('Unknown item');
+      const out: Record<string, string> = {};
+      const group = str(raw.name);
+      if (group.length < 2 || group.length > 40) {
+        throw new BadRequestException('Please enter your group name (2–40 characters)');
+      }
+      out.name = group;
+      const paperIds = def.papers.map((p) => p.id);
+      for (const f of def.fields) {
+        const v = str(raw[f.key]);
+        if (v.length < 2) throw new BadRequestException(`Please answer: ${f.label}`);
+        if (v.length > f.maxLength) {
+          throw new BadRequestException(`Please shorten: ${f.label} (max ${f.maxLength})`);
+        }
+        out[f.key] = v;
+        if (f.evidence) {
+          const ev = [...new Set(str(raw[`${f.key}__ev`]).split(',').map((x) => x.trim()))].filter((x) =>
+            paperIds.includes(x),
+          );
+          if (!ev.length) {
+            throw new BadRequestException(`“${f.label}” needs evidence — tick the paper(s) that show it`);
+          }
+          out[`${f.key}__ev`] = paperIds.filter((id) => ev.includes(id)).join(',');
+        }
       }
       return out;
     }
@@ -396,6 +436,29 @@ export class ActivitiesService implements OnModuleInit, OnModuleDestroy {
       });
       base.finer = { items };
       submitted = session.currentIndex >= 0 ? items[session.currentIndex]?.submitted ?? 0 : 0;
+    } else if (def.kind === 'gap-matrix') {
+      const cards = responses
+        .filter((r) => r.itemId === MATRIX_ITEM)
+        .map((r) => {
+          const { name, ...values } = r.payload ?? {};
+          const id = String(r._id);
+          return {
+            id,
+            name: name ?? '',
+            values,
+            createdAt: new Date((r as { createdAt?: Date }).createdAt ?? Date.now()).toISOString(),
+            verified: revealed.includes(id),
+            hidden: Boolean(r.hidden),
+          };
+        });
+      submitted = cards.length;
+      base.gap = {
+        papers: def.papers,
+        fields: def.fields,
+        cards: cards.filter((c) => !c.hidden).map(({ hidden: _h, ...c }) => c),
+        ...(revealed.includes(KEY_ITEM) ? { modelAnswer: def.modelAnswer } : {}),
+      };
+      admin.cards = cards;
     } else {
       const cards = responses
         .filter((r) => r.itemId === CARD_ITEM)

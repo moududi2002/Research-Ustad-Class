@@ -5,6 +5,8 @@
 // always agree. Keep ids in sync with
 // src/data/fc-batch01/class-01/activities.ts in the frontend.
 
+import { CLASS02_ACTIVITIES } from './definitions/class-02.activities';
+
 export type FinerKey = 'F' | 'I' | 'N' | 'E' | 'R';
 export const FINER_KEYS: FinerKey[] = ['F', 'I', 'N', 'E', 'R'];
 export type FinerChoice = 'yes' | 'no' | 'unsure';
@@ -50,7 +52,25 @@ export interface GoalCardDefinition {
   fields: { key: string; label: string; maxLength: number }[];
 }
 
-export type ActivityDefinition = QuizDefinition | FinerDefinition | GoalCardDefinition;
+/* ---------------- Gap matrix: each group submits an evidence-backed analysis */
+export interface GapMatrixDefinition {
+  kind: 'gap-matrix';
+  slug: string;
+  title: string;
+  defaultDurationSec: number;
+  /** the papers students must cite as evidence */
+  papers: { id: string; label: string }[];
+  /** evidence: true → the group must tick which paper(s) support the answer */
+  fields: { key: string; label: string; maxLength: number; evidence?: boolean }[];
+  /** instructor's answer key, sent to phones only after reveal('_key') */
+  modelAnswer: { gap: string; type: string; evidence: string }[];
+}
+
+export type ActivityDefinition =
+  | QuizDefinition
+  | FinerDefinition
+  | GoalCardDefinition
+  | GapMatrixDefinition;
 
 export const FC_BATCH01_ACTIVITIES: ActivityDefinition[] = [
   {
@@ -164,6 +184,7 @@ export const FC_BATCH01_ACTIVITIES: ActivityDefinition[] = [
       { key: 'achieve', label: 'What do you want to achieve through research?', maxLength: 140 },
     ],
   },
+  ...CLASS02_ACTIVITIES,
 ];
 
 export function findActivityDefinition(slug: string): ActivityDefinition | undefined {
