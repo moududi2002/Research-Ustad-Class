@@ -2,6 +2,7 @@
 
 import type { ActivityStatus } from './schemas/activity.schemas';
 import type { FinerChoice, FinerKey } from './activities.definition';
+import type { PluginKind } from './kinds';
 
 export interface QuizItemView {
   id: string;
@@ -51,7 +52,7 @@ export interface DesignCardView extends GoalCardView {
 
 export interface ActivityPublicView {
   slug: string;
-  kind: 'quiz' | 'finer' | 'goal-card' | 'gap-matrix' | 'path-poll' | 'speed-quiz' | 'flaw-spot' | 'design-swap';
+  kind: 'quiz' | 'finer' | 'goal-card' | 'gap-matrix' | 'path-poll' | 'speed-quiz' | 'flaw-spot' | 'design-swap' | PluginKind;
   title: string;
   status: ActivityStatus;
   currentIndex: number;
@@ -104,6 +105,8 @@ export interface ActivityPublicView {
     /** only for the asking phone, during the swap */
     assigned?: { id: string; name: string; values: Record<string, string> } | null;
   };
+  /** plug-in kinds (Class 04 on): kind-specific data, typed per kind */
+  data?: unknown;
   /** this browser's own answers (only with clientToken) */
   mine?: Record<string, Record<string, string>>;
 }
@@ -114,6 +117,8 @@ export interface ActivityAdminView extends ActivityPublicView {
     quizCounts?: Record<string, Record<string, number>>;
     cards?: (GoalCardView & { hidden: boolean; verified?: boolean })[];
     leaderboard?: LeaderRow[];
+    /** plug-in kinds: what the presenter can reveal */
+    revealTargets?: { id: string; label: string }[];
   };
 }
 

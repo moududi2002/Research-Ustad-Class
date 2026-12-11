@@ -38,6 +38,7 @@ import {
   type ActivityPublicView,
   type FinerItemView,
 } from './activities.views';
+import { isPluginDefinition, kindHandler } from './kinds';
 
 export const ACTIVITY_CHANGED = 'fc-batch01.activity.changed';
 export interface ActivityChangedEvent {
@@ -178,6 +179,9 @@ export class ActivitiesService implements OnModuleInit, OnModuleDestroy {
   /** Reveal (or hide again) the correct answer for one item or all. */
   async reveal(slug: string, opts: { itemId?: string; all?: boolean; revealed?: boolean }) {
     const { session, def } = await this.load(slug);
+    if (isPluginDefinition(def)) {
+      return this.revealPlugin(session, def, kindHandler(def.kind)!.revealTargets(def).map((t) => t.id), opts);
+    }
     if (def.kind === 'goal-card' || def.kind === 'path-poll' || def.kind === 'design-swap') {
       throw new BadRequestException('Nothing to reveal');
     }
@@ -203,6 +207,27 @@ export class ActivitiesService implements OnModuleInit, OnModuleDestroy {
 
     const set = new Set(session.revealed);
     for (const id of target) (show ? set.add(id) : set.delete(id));
+    session.revealed = ids.filter((id) => set.has(id));
+    await session.save();
+    return this.afterChange(session, def);
+  }
+
+  private async revealPlugin(
+    session: ActivitySessionDocument,
+    def: ActivityDefinition,
+    ids: string[],
+    opts: { itemId?: string; all?: boolean; revealed?: boolean },
+  ) {
+    if (!ids.length) throw new BadRequestException('Nothing to reveal');
+    let target: string[];
+    if (opts.all) target = ids;
+    else if (opts.itemId && ids.includes(opts.itemId)) target = [opts.itemId];
+    else throw new BadRequestException('Unknown item');
+    const set = new Set(session.revealed);
+    for (const id of target) {
+      if (opts.revealed !== false) set.add(id);
+      else set.delete(id);
+    }
     session.revealed = ids.filter((id) => set.has(id));
     await session.save();
     return this.afterChange(session, def);
@@ -276,6 +301,10 @@ export class ActivitiesService implements OnModuleInit, OnModuleDestroy {
     clientToken: string,
   ): Promise<Record<string, string>> {
     const str = (v: unknown) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '');
+
+    if (isPluginDefinition(def)) {
+      return kindHandler(def.kind)!.validate({ def, session: this.kindState(session), itemId, raw });
+    }
 
     if (def.kind === 'path-poll') {
       if (itemId !== PATH_ITEM) throw new BadRequestException('Unknown item');
@@ -505,8 +534,26 @@ export class ActivitiesService implements OnModuleInit, OnModuleDestroy {
     const admin: ActivityAdminView['admin'] = { participants: participants.length };
 
     let submitted = 0;
-
-    if (def.kind === 'quiz') {
+    if (isPluginDefinition(def)) {
+      const plugin = kindHandler(def.kind)!;
+      const result = plugin.view({
+        def,
+        session: this.kindState(session),
+        revealed,
+        responses: responses.map((r) => ({
+          id: String(r._id),
+          itemId: r.itemId,
+          clientToken: r.clientToken,
+          payload: (r.payload ?? {}) as Record<string, string>,
+          hidden: Boolean(r.hidden),
+          createdAt: new Date((r as { createdAt?: Date }).createdAt ?? Date.now()).toISOString(),
+        })),
+      });
+      base.data = result.data;
+      submitted = result.submitted;
+      if (result.cards) admin.cards = result.cards;
+      admin.revealTargets = plugin.revealTargets(def);
+    } else if (def.kind === 'quiz') {
       const all = responses.filter((r) => r.itemId === QUIZ_ITEM);
       submitted = all.length;
       const quizCounts: Record<string, Record<string, number>> = {};
@@ -726,6 +773,15 @@ export class ActivitiesService implements OnModuleInit, OnModuleDestroy {
     const session = await this.sessionModel.findOne({ slug });
     if (!session) throw new NotFoundException('Activity not found');
     return { session, def };
+  }
+
+  private kindState(s: ActivitySessionDocument) {
+    return {
+      status: s.status,
+      currentIndex: s.currentIndex,
+      windowStartedAt: s.windowStartedAt ?? null,
+      durationSec: s.durationSec,
+    };
   }
 
   private isAccepting(s: ActivitySessionDocument) {

@@ -7,6 +7,8 @@
 
 import { CLASS02_ACTIVITIES } from './definitions/class-02.activities';
 import { CLASS03_ACTIVITIES } from './definitions/class-03.activities';
+import { CLASS04_ACTIVITIES } from './definitions/class-04.activities';
+import { kindHandler, type PluginDefinition } from './kinds';
 
 export type FinerKey = 'F' | 'I' | 'N' | 'E' | 'R';
 export const FINER_KEYS: FinerKey[] = ['F', 'I', 'N', 'E', 'R'];
@@ -120,10 +122,14 @@ export type ActivityDefinition =
   | PathPollDefinition
   | SpeedQuizDefinition
   | FlawSpotDefinition
-  | DesignSwapDefinition;
+  | DesignSwapDefinition
+  /** Class 04 on: plug-in kinds, see ./kinds */
+  | PluginDefinition;
 
 /** number of steps the presenter moves through with "Next" */
 export function stepCount(def: ActivityDefinition): number {
+  const plugin = kindHandler(def.kind);
+  if (plugin) return plugin.steps?.(def) ?? 1;
   if (def.kind === 'finer' || def.kind === 'speed-quiz') return def.items.length;
   if (def.kind === 'design-swap') return 2; // 0 = design · 1 = swap & review
   return 1;
@@ -243,6 +249,7 @@ export const FC_BATCH01_ACTIVITIES: ActivityDefinition[] = [
   },
   ...CLASS02_ACTIVITIES,
   ...CLASS03_ACTIVITIES,
+  ...CLASS04_ACTIVITIES,
 ];
 
 export function findActivityDefinition(slug: string): ActivityDefinition | undefined {

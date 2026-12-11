@@ -76,7 +76,18 @@ export interface SpeedItemView {
 
 export interface ActivityPublicView {
   slug: string;
-  kind: 'quiz' | 'finer' | 'goal-card' | 'gap-matrix' | 'path-poll' | 'speed-quiz' | 'flaw-spot' | 'design-swap';
+  kind:
+    | 'quiz'
+    | 'finer'
+    | 'goal-card'
+    | 'gap-matrix'
+    | 'path-poll'
+    | 'speed-quiz'
+    | 'flaw-spot'
+    | 'design-swap'
+    | 'mind-meter'
+    | 'human-classifier'
+    | 'experiment-builder';
   title: string;
   status: ActivityStatus;
   currentIndex: number;
@@ -113,6 +124,8 @@ export interface ActivityPublicView {
     assigned?: { id: string; name: string; values: Record<string, string> } | null;
   };
   mine?: Record<string, Record<string, string>>;
+  /** plug-in kinds (Class 04 on) — read it with the typed helpers in class-04/live-types.ts */
+  data?: unknown;
 }
 
 export interface ActivityAdminView extends ActivityPublicView {
@@ -121,6 +134,7 @@ export interface ActivityAdminView extends ActivityPublicView {
     quizCounts?: Record<string, Record<string, number>>;
     cards?: (GoalCardView & { hidden: boolean; verified?: boolean })[];
     leaderboard?: LeaderRow[];
+    revealTargets?: { id: string; label: string }[];
   };
 }
 

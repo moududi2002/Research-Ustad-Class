@@ -28,7 +28,7 @@ export const fcCourse = {
 /* Speakers (roles exactly as listed on the course page)               */
 /* ------------------------------------------------------------------ */
 
-export const speakers: Record<'anichur' | 'musa' | 'dipanjali' | 'jahidul' | 'arafat', FcSpeaker> = {
+export const speakers: Record<'anichur' | 'musa' | 'dipanjali' | 'jahidul' | 'arafat' | 'mahir' | 'tashrif', FcSpeaker> = {
   anichur: {
     name: 'Anichur Rahman',
     role: 'Keynote Speaker',
@@ -119,6 +119,36 @@ export const speakers: Record<'anichur' | 'musa' | 'dipanjali' | 'jahidul' | 'ar
       { label: 'Role at Research Ustad', value: 'Mentor' },
       { label: 'In this course', value: 'Guest speaker · Session 03', detail: 'Methodology design & proposal' },
     ],
+  },
+  // Session 04 keynote speakers. Course-page wording: “Mr. Mahir and Tashrif,
+  // Team Lead, Research Ustad, Research Co-Ordinator”. Other details:
+  // Mahir — ResearchGate profile (B.Sc. CSE, NITER, University of Dhaka;
+  // interests) and researchustad.org/achievements (100+ citations);
+  // Tashrif — alphaXiv profile (M.Sc. student, MIST; interests).
+  // Shared paper: arXiv:2503.04783 (2025).
+  mahir: {
+    name: 'Shahariar Hossain Mahir',
+    role: 'Keynote Speaker',
+    designations: ['Team Lead, Research Ustad', 'B.Sc. in CSE, NITER (University of Dhaka)'],
+    image: '/images/fc-batch01/speakers/mahir.jpg',
+    highlights: [
+      { label: 'Google Scholar', value: '100+ citations', detail: 'Milestone celebrated by Research Ustad' },
+      { label: 'Research', value: '3+ years', detail: 'Computer vision, data science, medical imaging' },
+      { label: 'In this course', value: 'Keynote speaker · Session 04', detail: 'AI, ML & experimental research' },
+    ],
+    focus: ['Machine learning', 'Deep learning', 'Federated learning', 'Explainable AI', 'NLP'],
+  },
+  tashrif: {
+    name: 'Md Tanjum An Tashrif',
+    role: 'Keynote Speaker',
+    designations: ['Research Co-ordinator, Research Ustad', 'M.Sc. Student, Military Institute of Science and Technology (MIST)'],
+    image: '/images/fc-batch01/speakers/tashrif.jpg',
+    highlights: [
+      { label: 'Current study', value: 'M.Sc. student', detail: 'Military Institute of Science and Technology (MIST)' },
+      { label: 'Research', value: 'AI for health & environment', detail: 'Privacy-preserving and explainable models' },
+      { label: 'In this course', value: 'Keynote speaker · Session 04', detail: 'AI, ML & experimental research' },
+    ],
+    focus: ['Explainable AI', 'Federated learning', 'NLP', 'Blockchain'],
   },
   jahidul: {
     name: 'Md. Jahidul Islam',
@@ -212,7 +242,8 @@ export const fcClasses: FcClassCard[] = [
     ],
     keynote: 'Mahir & Tashrif',
     guest: 'Anichur Rahman',
-    status: 'coming-soon',
+    status: 'available',
+    href: '/fc-batch01/class-04',
   },
   {
     slug: 'class-05',

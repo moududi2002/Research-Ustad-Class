@@ -177,6 +177,21 @@ export default function ActivityAdmin({
                   {view.revealed.includes('_key') ? 'Hide answer key on phones' : 'Send answer key to phones'}
                 </Action>
               )}
+              {view?.admin.revealTargets && view.admin.revealTargets.length > 0 && (
+                <>
+                  {view.admin.revealTargets.length > 1 && (
+                    <Action icon={<FiEye />} busy={busy === 'revall'} onClick={() => run('revall', () => activityAdmin(slug, 'reveal', { all: true, revealed: true }))}>
+                      Reveal all
+                    </Action>
+                  )}
+                  {view.admin.revealTargets.length === 1 &&
+                    view.admin.revealTargets.map((t) => (
+                      <Action key={t.id} icon={<FiEye />} busy={busy === `rt-${t.id}`} onClick={() => run(`rt-${t.id}`, () => activityAdmin(slug, 'reveal', { itemId: t.id, revealed: !view.revealed.includes(t.id) }))}>
+                        {view.revealed.includes(t.id) ? `Hide: ${t.label}` : `Show: ${t.label}`}
+                      </Action>
+                    ))}
+                </>
+              )}
               <Action danger icon={<FiRefreshCw />} busy={busy === 'reset'} onClick={() => run('reset', () => activityAdmin(slug, 'reset'), 'Delete ALL responses and reset this activity?')}>
                 Reset
               </Action>
@@ -323,7 +338,7 @@ export default function ActivityAdmin({
       {view?.admin.cards && (
         <Box>
           <h2 className="font-serif text-lg">
-            {view.kind === 'gap-matrix' ? 'Group analyses' : view.kind === 'design-swap' ? 'Group designs' : 'Goal cards'} · {view.admin.cards.length}
+            {view.kind === 'gap-matrix' ? 'Group analyses' : view.kind === 'design-swap' ? 'Group designs' : view.kind === 'experiment-builder' ? 'Group plans' : 'Goal cards'} · {view.admin.cards.length}
           </h2>
           {view.admin.cards.length === 0 ? (
             <p className="mt-2 text-sm text-foreground-subtle">No cards yet.</p>
