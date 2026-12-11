@@ -53,10 +53,8 @@ export interface C3DesignsSlide extends Base {
   kind: 'c3-designs';
   eyebrow: string;
   title: string;
-  definition: string;
-  experimental: { name: string; detail: string }[];
-  observational: { name: string; detail: string }[];
-  timing: { name: string; detail: string }[];
+  designs: { name: string; aim: string; example: string; methods: string; icon: FcIconName }[];
+  observational: string;
   important: string;
   sources: FcSource[];
 }
@@ -146,8 +144,9 @@ export interface C3QualitySlide extends Base {
   kind: 'c3-quality';
   eyebrow: string;
   title: string;
-  ethics: { name: string; detail: string }[];
-  quality: { name: string; question: string }[];
+  ethics: string[];
+  biases: { name: string; detail: string }[];
+  reduce: string[];
   important: string;
   sources: FcSource[];
 }
@@ -180,6 +179,56 @@ export interface C3DesignerSlide extends LiveActivity {
   challenges: string[];
 }
 
+export interface C3HypothesisSlide extends Base {
+  kind: 'c3-hypothesis';
+  eyebrow: string;
+  title: string;
+  question: string;
+  h0: string;
+  h1: string;
+  steps: string[];
+  errors: { name: string; detail: string }[];
+  note: string;
+  sources: FcSource[];
+}
+
+export interface C3ProposalSlide extends Base {
+  kind: 'c3-proposal';
+  eyebrow: string;
+  title: string;
+  sections: { name: string; purpose: string }[];
+  note: string;
+}
+
+export interface C3ProblemSlide extends Base {
+  kind: 'c3-problem';
+  eyebrow: string;
+  title: string;
+  steps: { name: string; starter: string; example: string }[];
+  tip: string;
+}
+
+export interface C3ObjectivesSlide extends Base {
+  kind: 'c3-objectives';
+  eyebrow: string;
+  title: string;
+  general: string;
+  specific: string[];
+  smart: { letter: string; word: string }[];
+  use: string[];
+  avoid: string[];
+}
+
+export interface C3TimelineSlide extends Base {
+  kind: 'c3-timeline';
+  eyebrow: string;
+  title: string;
+  months: string[];
+  tasks: { name: string; start: number; end: number; milestone?: boolean }[];
+  tips: string[];
+  footnote: string;
+}
+
 export type Class03Slide =
   | C3IcebreakerSlide
   | C3MethodologySlide
@@ -195,4 +244,9 @@ export type Class03Slide =
   | C3QualitySlide
   | C3ReproSlide
   | C3BlueprintSlide
-  | C3DesignerSlide;
+  | C3DesignerSlide
+  | C3HypothesisSlide
+  | C3ProposalSlide
+  | C3ProblemSlide
+  | C3ObjectivesSlide
+  | C3TimelineSlide;

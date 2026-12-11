@@ -87,100 +87,56 @@ export function C3Approaches({ slide }: { slide: C3ApproachesSlide }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Study design classification + time direction                        */
+/* Four research designs — click a card to focus it                    */
 /* ------------------------------------------------------------------ */
 
+const DESIGN_COLORS = [BRAND.secondary, BRAND.primary, BRAND.support, '#5E7F99'];
+
 export function C3Designs({ slide }: { slide: C3DesignsSlide }) {
+  const [focus, setFocus] = useState<number | null>(null);
   return (
     <SlideFrame eyebrow={slide.eyebrow} title={slide.title}>
-      <Reveal>
-        <p className="text-[16px] text-foreground-muted">{slide.definition}</p>
-      </Reveal>
-      <div className="mt-3 grid grid-cols-[1fr_380px] gap-5">
-        <Reveal delay={0.1}>
-          <div className="relative h-[372px] rounded-2xl border border-border bg-surface p-4 shadow-sm">
-            <div className="mx-auto w-[420px] rounded-xl px-4 py-2.5 text-center text-white" style={{ background: BRAND.support }}>
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/70">The key question</p>
-              <p className="text-[15px] font-bold">Did the researcher assign the intervention?</p>
-            </div>
-            <svg className="absolute left-0 top-[82px] h-[44px] w-full" viewBox="0 0 700 44" preserveAspectRatio="none" aria-hidden>
-              <motion.path d="M350,0 L350,14 L175,14 L175,44" fill="none" stroke={BRAND.primary} strokeWidth="2.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 0.4, duration: 0.6 }} />
-              <motion.path d="M350,0 L350,14 L525,14 L525,44" fill="none" stroke={BRAND.secondary} strokeWidth="2.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 0.4, duration: 0.6 }} />
-            </svg>
-            <div className="mt-[52px] grid grid-cols-2 gap-4">
-              {[
-                { h: 'YES → Experimental', items: slide.experimental, c: BRAND.primary },
-                { h: 'NO → Observational', items: slide.observational, c: BRAND.secondary },
-              ].map((col, ci) => (
-                <motion.div
-                  key={col.h}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.8 + ci * 0.2 }}
-                  className="rounded-xl border-2 p-3"
-                  style={{ borderColor: `${col.c}66` }}
-                >
-                  <p className="text-[13px] font-bold" style={{ color: col.c }}>
-                    {col.h}
+      <div className="grid grid-cols-4 gap-4">
+        {slide.designs.map((d, i) => {
+          const c = DESIGN_COLORS[i % DESIGN_COLORS.length];
+          const dim = focus !== null && focus !== i;
+          return (
+            <Reveal key={d.name} delay={0.08 + i * 0.1} from="scale">
+              <button
+                type="button"
+                onClick={() => setFocus(focus === i ? null : i)}
+                className={cn('flex h-[350px] w-full flex-col overflow-hidden rounded-2xl border bg-surface text-left shadow-sm transition-all', dim ? 'opacity-40' : 'opacity-100', focus === i && 'scale-[1.03] shadow-lg')}
+                style={{ borderColor: focus === i ? c : undefined }}
+              >
+                <div className="px-5 pb-4 pt-5 text-white" style={{ background: c }}>
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/20">
+                    <Icon name={d.icon} className="h-5 w-5" />
+                  </span>
+                  <p className="mt-3 font-sans text-[22px] font-bold leading-tight">{d.name}</p>
+                </div>
+                <div className="flex flex-1 flex-col gap-3 px-5 py-4">
+                  <p className="text-[15px] font-semibold leading-snug">{d.aim}</p>
+                  <div className="rounded-lg px-3 py-2" style={{ background: `${c}14` }}>
+                    <p className="text-[10.5px] font-bold uppercase tracking-[0.14em]" style={{ color: c }}>
+                      Example
+                    </p>
+                    <p className="text-[13.5px] italic leading-snug">{d.example}</p>
+                  </div>
+                  <p className="mt-auto text-[12.5px] text-foreground-muted">
+                    <b className="text-foreground">Methods:</b> {d.methods}
                   </p>
-                  <ul className="mt-2 space-y-2">
-                    {col.items.map((it) => (
-                      <li key={it.name} className="rounded-lg px-3 py-2" style={{ background: `${col.c}12` }}>
-                        <p className="text-[14.5px] font-bold">{it.name}</p>
-                        <p className="text-[12.5px] leading-snug text-foreground-muted">{it.detail}</p>
-                      </li>
-                    ))}
-                  </ul>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </Reveal>
-
-        <Reveal delay={0.3} from="right">
-          <div className="h-[372px] rounded-2xl border border-border bg-surface p-4 shadow-sm">
-            <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-accent">Which way does time run?</p>
-            <svg viewBox="0 0 340 155" className="mt-2 w-full" aria-label="Time direction of designs">
-              <line x1="10" y1="40" x2="330" y2="40" stroke="rgb(var(--border))" strokeWidth="3" />
-              <text x="12" y="24" fontSize="11" fill="rgb(var(--foreground-subtle))">past</text>
-              <text x="300" y="24" fontSize="11" fill="rgb(var(--foreground-subtle))">future</text>
-              <line x1="170" y1="28" x2="170" y2="52" stroke={BRAND.support} strokeWidth="3" />
-              <text x="170" y="68" textAnchor="middle" fontSize="11" fontWeight="700" fill={BRAND.support}>
-                today
-              </text>
-              <motion.path d="M165,104 L40,104" stroke={BRAND.secondary} strokeWidth="4" markerEnd="url(#c3-ar-s)" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 0.8, duration: 0.8 }} />
-              <motion.path d="M175,140 L300,140" stroke={BRAND.primary} strokeWidth="4" markerEnd="url(#c3-ar-p)" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 1.2, duration: 0.8 }} />
-              <text x="100" y="92" textAnchor="middle" fontSize="12" fontWeight="700" fill={BRAND.secondary}>
-                Retrospective · case-control
-              </text>
-              <text x="238" y="128" textAnchor="middle" fontSize="12" fontWeight="700" fill={BRAND.primary}>
-                Prospective · cohort, RCT
-              </text>
-              <defs>
-                <marker id="c3-ar-s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
-                  <path d="M0,0 L10,5 L0,10 z" fill={BRAND.secondary} />
-                </marker>
-                <marker id="c3-ar-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
-                  <path d="M0,0 L10,5 L0,10 z" fill={BRAND.primary} />
-                </marker>
-              </defs>
-            </svg>
-            <ul className="mt-1 space-y-1.5">
-              {slide.timing.map((t) => (
-                <li key={t.name} className="rounded-lg bg-surface-muted px-3 py-1.5 text-[13px] leading-snug">
-                  <b>{t.name}:</b> {t.detail}
-                </li>
-              ))}
-              <li className="rounded-lg bg-surface-muted px-3 py-1.5 text-[13px] leading-snug">
-                <b>Cross-sectional:</b> one moment — no arrow at all.
-              </li>
-            </ul>
-          </div>
-        </Reveal>
+                </div>
+              </button>
+            </Reveal>
+          );
+        })}
       </div>
+      <Reveal delay={0.5}>
+        <div className="mt-4 rounded-xl border border-dashed border-border bg-surface-muted/60 px-4 py-2.5 text-[13.5px] text-foreground-muted">{slide.observational}</div>
+      </Reveal>
       <Reveal delay={0.6}>
         <div className="mt-3 flex items-center justify-between gap-6">
-          <p className="text-[14.5px] font-semibold text-highlight">Important: {slide.important}</p>
+          <p className="text-[14.5px] font-semibold text-highlight">{slide.important}</p>
           <Sources sources={slide.sources} className="shrink-0" />
         </div>
       </Reveal>

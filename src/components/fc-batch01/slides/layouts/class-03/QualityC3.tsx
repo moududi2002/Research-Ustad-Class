@@ -29,49 +29,64 @@ const TARGETS: { label: string; pts: [number, number][]; good: [boolean, boolean
 export function C3Quality({ slide }: { slide: C3QualitySlide }) {
   return (
     <SlideFrame eyebrow={slide.eyebrow} title={slide.title}>
-      <div className="grid grid-cols-[1fr_430px] gap-5">
+      <div className="grid grid-cols-[1fr_1fr_330px] gap-4">
         <Reveal>
-          <div className="h-[430px] rounded-2xl border border-border bg-surface p-4 shadow-sm">
-            <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-accent">Ethics — before data collection begins</p>
-            <ol className="mt-2 grid grid-cols-1 gap-1.5">
-              {slide.ethics.map((e, i) => (
-                <motion.li key={e.name} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.15 + i * 0.06 }} className="flex items-center gap-3 rounded-xl bg-surface-muted/70 px-3 py-2">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#333456] text-[12px] font-bold text-white">{i + 1}</span>
-                  <span className="text-[14px]">
-                    <b>{e.name}</b> — <span className="text-foreground-muted">{e.detail}</span>
-                  </span>
-                </motion.li>
-              ))}
-            </ol>
-          </div>
-        </Reveal>
-        <Reveal delay={0.2} from="right">
-          <div className="h-[430px] rounded-2xl border border-border bg-surface p-4 shadow-sm">
-            <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-accent">Research quality</p>
-            <div className="mt-2 grid grid-cols-4 gap-2">
+          <div className="h-[420px] rounded-2xl border border-border bg-surface p-4 shadow-sm">
+            <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-accent">Validity & reliability</p>
+            <div className="mt-3 grid grid-cols-2 gap-x-2 gap-y-3">
               {TARGETS.map((t, ti) => (
                 <div key={t.label} className="text-center">
-                  <svg viewBox="-24 -24 48 48" className="mx-auto h-[86px] w-[86px]">
+                  <svg viewBox="-24 -24 48 48" className="mx-auto h-[118px] w-[118px]">
                     {[22, 15, 8].map((r, k) => (
                       <circle key={r} r={r} fill={k % 2 ? 'rgb(var(--surface))' : 'rgb(201 149 137 / 0.25)'} stroke="#C99589" strokeWidth="0.8" />
                     ))}
                     <circle r="2.5" fill="#C99589" />
                     {t.pts.map(([x, y], k) => (
-                      <motion.circle key={k} cx={x} cy={y} r="2.3" fill="#333456" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.5 + ti * 0.25 + k * 0.06 }} />
+                      <motion.circle key={k} cx={x} cy={y} r="2.3" fill="#333456" initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.4 + ti * 0.25 + k * 0.06 }} />
                     ))}
                   </svg>
-                  <p className="mt-1 text-[11px] font-semibold leading-tight">{t.label}</p>
+                  <p className="mt-1 text-[12px] font-semibold leading-tight">{t.label}</p>
                 </div>
               ))}
             </div>
-            <ul className="mt-3 space-y-1">
-              {slide.quality.map((q) => (
-                <li key={q.name} className="flex items-baseline gap-2 border-b border-border/70 py-1 text-[13px]">
-                  <b className="w-[118px] shrink-0">{q.name}</b>
-                  <span className="text-foreground-muted">{q.question}</span>
-                </li>
+            <p className="mt-3 text-[12.5px] leading-snug text-foreground-muted">
+              <b className="text-foreground">Valid</b> = measures the right thing · <b className="text-foreground">Reliable</b> = consistent
+            </p>
+          </div>
+        </Reveal>
+        <Reveal delay={0.15}>
+          <div className="flex h-[420px] flex-col rounded-2xl border border-border bg-surface p-4 shadow-sm">
+            <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-accent">Research bias</p>
+            <ul className="mt-2 space-y-2">
+              {slide.biases.map((b, i) => (
+                <motion.li key={b.name} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.3 + i * 0.08 }} className="rounded-xl bg-surface-muted/70 px-3 py-2">
+                  <p className="text-[14.5px] font-bold">{b.name}</p>
+                  <p className="text-[12.5px] leading-snug text-foreground-muted">{b.detail}</p>
+                </motion.li>
               ))}
             </ul>
+            <p className="mt-auto text-[11px] font-bold uppercase tracking-[0.14em] text-foreground-subtle">Reduce it</p>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {slide.reduce.map((r) => (
+                <span key={r} className="flex items-center gap-1 rounded-full bg-[#3A5A78]/10 px-2.5 py-1 text-[12px] font-semibold text-[#3A5A78]">
+                  <FiCheck className="h-3 w-3" />
+                  {r}
+                </span>
+              ))}
+            </div>
+          </div>
+        </Reveal>
+        <Reveal delay={0.3} from="right">
+          <div className="h-[420px] rounded-2xl p-4 text-white shadow-sm" style={{ background: '#333456' }}>
+            <p className="text-[12px] font-bold uppercase tracking-[0.16em] text-white/70">Ethics in data collection</p>
+            <ol className="mt-3 space-y-2">
+              {slide.ethics.map((e, i) => (
+                <motion.li key={e} initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.45 + i * 0.07 }} className="flex items-center gap-3 rounded-xl bg-white/10 px-3 py-2.5">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#C99589] text-[12px] font-bold">{i + 1}</span>
+                  <span className="text-[14.5px] font-semibold">{e}</span>
+                </motion.li>
+              ))}
+            </ol>
           </div>
         </Reveal>
       </div>

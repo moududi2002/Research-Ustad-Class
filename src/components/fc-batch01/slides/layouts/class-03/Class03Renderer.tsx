@@ -10,6 +10,7 @@ import { C3Analysis, C3Collection, C3Sampling, C3Variables } from './DataC3';
 import { C3Flaw } from './FlawC3';
 import { C3Blueprint, C3Quality, C3Repro } from './QualityC3';
 import { C3Designer } from './DesignerC3';
+import { C3Hypothesis, C3Objectives, C3Problem, C3Proposal, C3Timeline } from './ProposalC3';
 
 export function isClass03Slide(slide: FcSlide): slide is Class03Slide {
   return slide.kind.startsWith('c3-');
@@ -48,6 +49,16 @@ export default function Class03Renderer({ slide }: { slide: Class03Slide }) {
       return <C3Blueprint slide={slide} />;
     case 'c3-designer':
       return <C3Designer slide={slide} />;
+    case 'c3-hypothesis':
+      return <C3Hypothesis slide={slide} />;
+    case 'c3-proposal':
+      return <C3Proposal slide={slide} />;
+    case 'c3-problem':
+      return <C3Problem slide={slide} />;
+    case 'c3-objectives':
+      return <C3Objectives slide={slide} />;
+    case 'c3-timeline':
+      return <C3Timeline slide={slide} />;
     default: {
       const _never: never = slide;
       void _never;

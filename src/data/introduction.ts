@@ -135,7 +135,7 @@ export const introductionSlides: Slide[] = [
   title: 'Meet Your CEO',
   subtitle:
     'The vision and leadership behind Research Ustad',
-  image: '/images/anichur-rahman.png',
+  image: '/images/fc-batch01/speakers/anichur-rahman.png',
   cards: [
     {
       name: '📄 Publications',

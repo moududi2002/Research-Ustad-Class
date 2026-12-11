@@ -99,7 +99,7 @@ export const workshopOneSlides: Slide[] = [
     designation: 'Advisor, Research Ustad | PhD Student in Applied Computing, Georgia Southern University, USA',
 
     // Add the actual image path if available
-    image:'/images/speakers/jahidul-islam.png',
+    image:'/images/fc-batch01/speakers/jahidul-islam.png',
 
     education: [
       'PhD in Applied Computing, Georgia Southern University, USA (2026–Present)',
