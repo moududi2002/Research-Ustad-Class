@@ -47,7 +47,7 @@ export function C2Outcomes({ slide }: { slide: C2OutcomesSlide }) {
                 <Icon name={p.icon} className="h-6 w-6" />
               </span>
             </div>
-            <div className="mt-3 h-[320px] rounded-2xl border border-border bg-surface p-4 shadow-sm">
+            <div className={cn('mt-3 rounded-2xl border border-border bg-surface p-4 shadow-sm', slide.parts.some((x) => x.topics.length > 5) ? 'h-[364px]' : 'h-[320px]')}>
               <p className="text-center font-mono text-[11.5px] font-bold uppercase tracking-[0.2em] text-highlight">{p.part}</p>
               <h3 className="mt-1 text-center font-sans text-[17px] font-bold leading-snug">{p.title}</h3>
               <ol className="mt-3 space-y-2">
