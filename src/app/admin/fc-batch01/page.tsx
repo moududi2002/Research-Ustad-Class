@@ -18,8 +18,13 @@ import {
   CLASS02_ACTIVITY2,
   CLASS02_ACTIVITY3,
   CLASS02_ICEBREAKER,
+  CLASS03_ACTIVITY1,
+  CLASS03_ACTIVITY2,
+  CLASS03_ACTIVITY3,
+  CLASS03_ICEBREAKER,
   class01Slides,
   class02Slides,
+  class03Slides,
 } from '@/data/fc-batch01';
 import type { FcSlide } from '@/data/fc-batch01';
 import { CLASS01_ACTIVITY1, CLASS01_ACTIVITY2, CLASS01_ACTIVITY3 } from '@/data/fc-batch01/class-01/activities';
@@ -56,6 +61,16 @@ const CLASSES: { id: string; label: string; tabs: Tab[] }[] = [
       { id: 'a1', label: 'Activity 01', type: 'activity', slug: CLASS02_ACTIVITY1.slug, title: 'Activity 01 · Area, Problem or Topic?', joinPath: CLASS02_ACTIVITY1.joinPath, slideHref: `/fc-batch01/class-02#${slideNo(class02Slides, 'activity-1')}` },
       { id: 'a2', label: 'Activity 02', type: 'activity', slug: CLASS02_ACTIVITY2.slug, title: 'Activity 02 · Name That Gap', joinPath: CLASS02_ACTIVITY2.joinPath, slideHref: `/fc-batch01/class-02#${slideNo(class02Slides, 'activity-2')}` },
       { id: 'a3', label: 'Activity 03', type: 'activity', slug: CLASS02_ACTIVITY3.slug, title: 'Activity 03 · Research Detective', joinPath: CLASS02_ACTIVITY3.joinPath, slideHref: `/fc-batch01/class-02#${slideNo(class02Slides, 'activity-3')}` },
+    ],
+  },
+  {
+    id: 'c3',
+    label: 'Class 03 · Methodology',
+    tabs: [
+      { id: 'ice', label: 'Ice-breaker', type: 'activity', slug: CLASS03_ICEBREAKER.slug, title: 'Class 03 · How Would You Investigate This?', joinPath: CLASS03_ICEBREAKER.joinPath, slideHref: `/fc-batch01/class-03#${slideNo(class03Slides, 'icebreaker')}` },
+      { id: 'a1', label: 'Activity 01', type: 'activity', slug: CLASS03_ACTIVITY1.slug, title: 'Activity 01 · Design Match (speed round)', joinPath: CLASS03_ACTIVITY1.joinPath, slideHref: `/fc-batch01/class-03#${slideNo(class03Slides, 'activity-1')}` },
+      { id: 'a2', label: 'Activity 02', type: 'activity', slug: CLASS03_ACTIVITY2.slug, title: 'Activity 02 · Fix the Questionnaire', joinPath: CLASS03_ACTIVITY2.joinPath, slideHref: `/fc-batch01/class-03#${slideNo(class03Slides, 'activity-2')}` },
+      { id: 'a3', label: 'Activity 03', type: 'activity', slug: CLASS03_ACTIVITY3.slug, title: 'Activity 03 · Research Designer — Swap & Review', joinPath: CLASS03_ACTIVITY3.joinPath, slideHref: `/fc-batch01/class-03#${slideNo(class03Slides, 'activity-3')}` },
     ],
   },
 ];

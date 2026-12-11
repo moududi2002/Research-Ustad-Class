@@ -18,6 +18,8 @@ import {
   FINER_CHOICES,
   FINER_KEYS,
   findActivityDefinition,
+  stepCount,
+  type DesignSwapDefinition,
   type ActivityDefinition,
   type FinerChoice,
   type FinerKey,
@@ -46,6 +48,10 @@ const QUIZ_ITEM = '_all';
 const CARD_ITEM = '_card';
 const MATRIX_ITEM = '_matrix';
 const KEY_ITEM = '_key';
+const PATH_ITEM = '_path';
+const SPOT_ITEM = '_spot';
+const DESIGN_ITEM = '_design';
+const REVIEW_ITEM = '_review';
 
 @Injectable()
 export class ActivitiesService implements OnModuleInit, OnModuleDestroy {
@@ -110,7 +116,7 @@ export class ActivitiesService implements OnModuleInit, OnModuleDestroy {
   async next(slug: string) {
     const { session, def } = await this.load(slug);
     if (session.status !== 'live') throw new ForbiddenException('Start the activity first');
-    const count = def.kind === 'finer' ? def.items.length : 1;
+    const count = stepCount(def);
     if (session.currentIndex >= count - 1) {
       session.status = 'ended';
       session.windowEndsAt = new Date();
@@ -124,7 +130,7 @@ export class ActivitiesService implements OnModuleInit, OnModuleDestroy {
 
   async goto(slug: string, index: number) {
     const { session, def } = await this.load(slug);
-    const count = def.kind === 'finer' ? def.items.length : 1;
+    const count = stepCount(def);
     if (index >= count) throw new BadRequestException('No such question');
     session.status = 'live';
     session.currentIndex = index;
@@ -172,7 +178,9 @@ export class ActivitiesService implements OnModuleInit, OnModuleDestroy {
   /** Reveal (or hide again) the correct answer for one item or all. */
   async reveal(slug: string, opts: { itemId?: string; all?: boolean; revealed?: boolean }) {
     const { session, def } = await this.load(slug);
-    if (def.kind === 'goal-card') throw new BadRequestException('Nothing to reveal');
+    if (def.kind === 'goal-card' || def.kind === 'path-poll' || def.kind === 'design-swap') {
+      throw new BadRequestException('Nothing to reveal');
+    }
     // gap-matrix: '_key' = model answer; a response id = "evidence verified" badge
     const ids =
       def.kind === 'gap-matrix'
@@ -182,13 +190,15 @@ export class ActivitiesService implements OnModuleInit, OnModuleDestroy {
               await this.responseModel.find({ sessionSlug: slug, itemId: MATRIX_ITEM }, { _id: 1 }).lean()
             ).map((r) => String(r._id)),
           ]
-        : def.items.map((i) => i.id);
+        : def.kind === 'flaw-spot'
+          ? def.lines.map((l) => l.id)
+          : def.items.map((i) => i.id);
     const show = opts.revealed !== false;
 
     let target: string[];
     if (opts.all) target = ids;
     else if (opts.itemId && ids.includes(opts.itemId)) target = [opts.itemId];
-    else if (!opts.itemId && def.kind === 'finer' && session.currentIndex >= 0) target = [ids[session.currentIndex]];
+    else if (!opts.itemId && (def.kind === 'finer' || def.kind === 'speed-quiz') && session.currentIndex >= 0) target = [ids[session.currentIndex]];
     else throw new BadRequestException('Unknown item');
 
     const set = new Set(session.revealed);
@@ -233,7 +243,7 @@ export class ActivitiesService implements OnModuleInit, OnModuleDestroy {
     if (session.status !== 'live') throw new ForbiddenException('The activity has not started yet');
     if (!this.isAccepting(session)) throw new ForbiddenException('Time is up');
 
-    const payload = this.validatePayload(def, session, dto.itemId, dto.payload);
+    const payload = await this.validatePayload(def, session, dto.itemId, dto.payload, dto.clientToken);
 
     try {
       await this.responseModel.create({
@@ -258,13 +268,70 @@ export class ActivitiesService implements OnModuleInit, OnModuleDestroy {
     return this.publicView(slug, dto.clientToken);
   }
 
-  private validatePayload(
+  private async validatePayload(
     def: ActivityDefinition,
     session: ActivitySessionDocument,
     itemId: string,
     raw: Record<string, unknown>,
-  ): Record<string, string> {
+    clientToken: string,
+  ): Promise<Record<string, string>> {
     const str = (v: unknown) => (typeof v === 'string' ? v.replace(/\s+/g, ' ').trim() : '');
+
+    if (def.kind === 'path-poll') {
+      if (itemId !== PATH_ITEM) throw new BadRequestException('Unknown item');
+      const out: Record<string, string> = {};
+      for (const st of def.steps) {
+        const v = str(raw[st.id]);
+        if (!st.options.some((o) => o.id === v)) throw new BadRequestException(`Please answer: ${st.label}`);
+        out[st.id] = v;
+      }
+      return out;
+    }
+
+    if (def.kind === 'speed-quiz') {
+      const item = def.items[session.currentIndex];
+      if (!item || item.id !== itemId) throw new ForbiddenException('This question is no longer open');
+      const name = str(raw.name);
+      if (name.length < 1 || name.length > 24) throw new BadRequestException('Please enter a nickname (max 24)');
+      const choice = Number(str(raw.choice));
+      if (!Number.isInteger(choice) || choice < 0 || choice >= item.options.length) {
+        throw new BadRequestException('Pick one option');
+      }
+      const durMs = session.durationSec * 1000;
+      const ms = Math.max(0, Math.min(durMs, Date.now() - (session.windowStartedAt?.getTime() ?? Date.now())));
+      const pts = choice === item.answer ? Math.round(1000 * (1 - ms / durMs / 2)) : 0;
+      return { name, choice: String(choice), ms: String(ms), pts: String(pts) };
+    }
+
+    if (def.kind === 'flaw-spot') {
+      if (itemId !== SPOT_ITEM) throw new BadRequestException('Unknown item');
+      const ids = def.lines.map((l) => l.id);
+      const flags = [...new Set(str(raw.flags).split(',').map((x) => x.trim()))].filter((x) => ids.includes(x));
+      return { flags: ids.filter((id) => flags.includes(id)).join(',') };
+    }
+
+    if (def.kind === 'design-swap') {
+      if (itemId === DESIGN_ITEM) {
+        if (session.currentIndex !== 0) throw new ForbiddenException('Design time is over — now review another group');
+        return this.validateDesign(def, raw, str);
+      }
+      if (itemId === REVIEW_ITEM) {
+        if (session.currentIndex !== 1) throw new ForbiddenException('Reviews open after the instructor starts the swap');
+        const assigned = await this.assignedDesign(session.slug, clientToken);
+        if (!assigned || assigned.id !== str(raw.target)) throw new BadRequestException('This is not the design assigned to you');
+        const out: Record<string, string> = { target: assigned.id };
+        for (const c of def.checks) {
+          const v = str(raw[c.id]);
+          if (v !== 'yes' && v !== 'no') throw new BadRequestException(`Please answer: ${c.label}`);
+          out[c.id] = v;
+        }
+        const tip = str(raw.tip);
+        if (tip.length > 180) throw new BadRequestException('Please shorten your suggestion (max 180)');
+        out.tip = tip;
+        return out;
+      }
+      throw new BadRequestException('Unknown item');
+    }
 
     if (def.kind === 'quiz') {
       if (itemId !== QUIZ_ITEM) throw new BadRequestException('Unknown item');
@@ -343,6 +410,50 @@ export class ActivitiesService implements OnModuleInit, OnModuleDestroy {
     return out;
   }
 
+  private validateDesign(
+    def: DesignSwapDefinition,
+    raw: Record<string, unknown>,
+    str: (v: unknown) => string,
+  ): Record<string, string> {
+    const out: Record<string, string> = {};
+    const name = str(raw.name);
+    if (name.length < 2 || name.length > 40) throw new BadRequestException('Please enter your group name (2–40 characters)');
+    out.name = name;
+    const scenario = str(raw.scenario);
+    if (!def.scenarios.some((sc) => sc.id === scenario)) throw new BadRequestException('Please choose a scenario');
+    out.scenario = scenario;
+    for (const f of def.fields) {
+      const v = str(raw[f.key]);
+      if (f.type === 'text') {
+        if (v.length < 2) throw new BadRequestException(`Please answer: ${f.label}`);
+        if (v.length > (f.maxLength ?? 200)) throw new BadRequestException(`Please shorten: ${f.label}`);
+      } else if (f.type === 'choice') {
+        if (!(f.options ?? []).includes(v)) throw new BadRequestException(`Please choose: ${f.label}`);
+      } else {
+        const picked = v.split('|').filter((x) => (f.options ?? []).includes(x));
+        if (picked.length < (f.min ?? 1)) throw new BadRequestException(`Please pick at least ${f.min ?? 1}: ${f.label}`);
+        out[f.key] = [...new Set(picked)].join('|');
+        continue;
+      }
+      out[f.key] = v;
+    }
+    return out;
+  }
+
+  /** Design-swap: group i reviews the design of group i+1 (in submission order). */
+  private async assignedDesign(slug: string, clientToken: string) {
+    const designs = await this.responseModel
+      .find({ sessionSlug: slug, itemId: DESIGN_ITEM })
+      .sort({ createdAt: 1 })
+      .lean();
+    const visible = designs.filter((d) => !d.hidden);
+    const mineIdx = visible.findIndex((d) => d.clientToken === clientToken);
+    if (mineIdx < 0 || visible.length < 2) return null;
+    const t = visible[(mineIdx + 1) % visible.length];
+    const { name, ...values } = t.payload ?? {};
+    return { id: String(t._id), name: name ?? '', values };
+  }
+
   /* --------------------------------------------------------------- */
   /* Views                                                            */
   /* --------------------------------------------------------------- */
@@ -352,7 +463,16 @@ export class ActivitiesService implements OnModuleInit, OnModuleDestroy {
     const { public: pub } = await this.buildViews(session, def);
     if (clientToken) {
       const mine = await this.responseModel.find({ sessionSlug: slug, clientToken }).lean();
-      pub.mine = Object.fromEntries(mine.map((m) => [m.itemId, m.payload]));
+      pub.mine = Object.fromEntries(
+        mine.map((m) => {
+          const p = { ...(m.payload ?? {}) };
+          if (def.kind === 'speed-quiz' && !pub.revealed.includes(m.itemId)) delete p.pts;
+          return [m.itemId, p];
+        }),
+      );
+      if (def.kind === 'design-swap' && session.currentIndex === 1 && pub.design) {
+        pub.design.assigned = (await this.assignedDesign(slug, clientToken)) ?? null;
+      }
     }
     return pub;
   }
@@ -436,6 +556,117 @@ export class ActivitiesService implements OnModuleInit, OnModuleDestroy {
       });
       base.finer = { items };
       submitted = session.currentIndex >= 0 ? items[session.currentIndex]?.submitted ?? 0 : 0;
+    } else if (def.kind === 'path-poll') {
+      const all = responses.filter((r) => r.itemId === PATH_ITEM);
+      submitted = all.length;
+      const total = all.length || 1;
+      base.path = {
+        steps: def.steps.map((st) => {
+          const c: Record<string, number> = {};
+          st.options.forEach((o) => (c[o.id] = 0));
+          for (const r of all) {
+            const v = r.payload?.[st.id];
+            if (v && v in c) c[v] += 1;
+          }
+          return { id: st.id, label: st.label, options: st.options, percents: toPercents(st.options.map((o) => o.id), c) };
+        }),
+        links: def.steps.slice(0, -1).flatMap((st, i) => {
+          const nxt = def.steps[i + 1];
+          const m = new Map<string, number>();
+          for (const r of all) {
+            const a = r.payload?.[st.id];
+            const b = r.payload?.[nxt.id];
+            if (a && b) m.set(`${a}|${b}`, (m.get(`${a}|${b}`) ?? 0) + 1);
+          }
+          return [...m.entries()].map(([k, v]) => {
+            const [a, b] = k.split('|');
+            return { step: i, from: a, to: b, share: Math.round((v / total) * 1000) / 1000 };
+          });
+        }),
+      };
+    } else if (def.kind === 'speed-quiz') {
+      const opened =
+        session.status === 'idle' ? -1 : session.status === 'ended' ? def.items.length - 1 : session.currentIndex;
+      const players = new Map<string, { name: string; score: number }>();
+      for (const r of responses) {
+        const p = players.get(r.clientToken) ?? { name: '', score: 0 };
+        if (r.payload?.name) p.name = r.payload.name;
+        if (revealed.includes(r.itemId)) p.score += Number(r.payload?.pts ?? 0);
+        players.set(r.clientToken, p);
+      }
+      const board = [...players.values()].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+      base.speed = {
+        current: session.currentIndex,
+        items: def.items.map((item, i) => {
+          const mine = responses.filter((r) => r.itemId === item.id);
+          const c: Record<string, number> = {};
+          item.options.forEach((_, k) => (c[String(k)] = 0));
+          for (const r of mine) if (r.payload?.choice in c) c[r.payload.choice] += 1;
+          const open = i <= opened;
+          return {
+            id: item.id,
+            text: open ? item.text : '',
+            options: open ? item.options : [],
+            opened: open,
+            answered: mine.length,
+            percents: toPercents(item.options.map((_, k) => String(k)), c),
+            ...(revealed.includes(item.id) ? { answer: item.answer, why: item.why } : {}),
+          };
+        }),
+        leaderboard: board.slice(0, 10).map((p, i) => ({ rank: i + 1, name: p.name || 'Player', score: p.score })),
+        players: players.size,
+      };
+      submitted = session.currentIndex >= 0 ? base.speed.items[session.currentIndex]?.answered ?? 0 : 0;
+      admin.leaderboard = board.map((p, i) => ({ rank: i + 1, name: p.name || 'Player', score: p.score }));
+    } else if (def.kind === 'flaw-spot') {
+      const all = responses.filter((r) => r.itemId === SPOT_ITEM);
+      submitted = all.length;
+      const c: Record<string, number> = {};
+      def.lines.forEach((l) => (c[l.id] = 0));
+      for (const r of all) for (const id of String(r.payload?.flags ?? '').split(',')) if (id in c) c[id] += 1;
+      base.spot = {
+        lines: def.lines.map((l) => ({
+          id: l.id,
+          text: l.text,
+          flagged: all.length ? Math.round((c[l.id] / all.length) * 100) : 0,
+          ...(revealed.includes(l.id) ? { reveal: { flaw: l.flaw, why: l.why } } : {}),
+        })),
+        submissions: all.length,
+      };
+    } else if (def.kind === 'design-swap') {
+      const designs = responses.filter((r) => r.itemId === DESIGN_ITEM);
+      const reviews = responses.filter((r) => r.itemId === REVIEW_ITEM);
+      const cards = designs.map((r) => {
+        const { name, ...values } = r.payload ?? {};
+        const id = String(r._id);
+        const mine = reviews.filter((v) => v.payload?.target === id);
+        const checks = Object.fromEntries(
+          def.checks.map((c) => [c.id, mine.length ? Math.round((mine.filter((v) => v.payload?.[c.id] === 'yes').length / mine.length) * 100) : 0]),
+        );
+        const yes = mine.reduce((sum, v) => sum + def.checks.filter((c) => v.payload?.[c.id] === 'yes').length, 0);
+        return {
+          id,
+          name: name ?? '',
+          values,
+          createdAt: new Date((r as { createdAt?: Date }).createdAt ?? Date.now()).toISOString(),
+          hidden: Boolean(r.hidden),
+          reviews: {
+            count: mine.length,
+            score: mine.length ? Math.round((yes / (mine.length * def.checks.length)) * 100) : null,
+            checks,
+            tips: mine.map((v) => v.payload?.tip ?? '').filter(Boolean),
+          },
+        };
+      });
+      submitted = session.currentIndex === 1 ? reviews.length : designs.length;
+      base.design = {
+        phase: session.currentIndex < 0 ? 0 : session.currentIndex,
+        scenarios: def.scenarios,
+        fields: def.fields,
+        checks: def.checks,
+        cards: cards.filter((c) => !c.hidden).map(({ hidden: _h, ...c }) => c),
+      };
+      admin.cards = cards.map(({ reviews: _r, ...c }) => c);
     } else if (def.kind === 'gap-matrix') {
       const cards = responses
         .filter((r) => r.itemId === MATRIX_ITEM)

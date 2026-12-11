@@ -104,7 +104,12 @@ export function useActivityLive(slug: string, opts?: { enabled?: boolean; client
 
   const apply = useCallback((v: ActivityPublicView) => {
     offset.current = new Date(v.serverNow).getTime() - Date.now();
-    setView(v);
+    // socket broadcasts carry no per-phone data: keep this phone's swap assignment
+    setView((prev) =>
+      v.design && v.design.assigned === undefined && prev?.design?.assigned !== undefined && prev.design.phase === v.design.phase
+        ? { ...v, design: { ...v.design, assigned: prev.design.assigned } }
+        : v,
+    );
     if (v.mine) setMine(v.mine);
   }, []);
 
@@ -144,6 +149,26 @@ export function useActivityLive(slug: string, opts?: { enabled?: boolean; client
       s.emit('act:leave', { slug });
     };
   }, [slug, enabled, clientToken, apply]);
+
+  // Phone-specific data (own answers with points, swap assignment) is not in
+  // the socket broadcast — re-read it when the presenter reveals or moves on.
+  const revealedKey = view?.revealed.join(',') ?? '';
+  const stepKey = view ? `${view.status}:${view.currentIndex}` : '';
+  useEffect(() => {
+    if (!enabled || !clientToken || !stepKey) return;
+    let alive = true;
+    const t = setTimeout(() => {
+      fetchActivity(slug, clientToken)
+        .then((v) => {
+          if (alive) apply(v);
+        })
+        .catch(() => {});
+    }, Math.random() * 700);
+    return () => {
+      alive = false;
+      clearTimeout(t);
+    };
+  }, [slug, enabled, clientToken, revealedKey, stepKey, apply]);
 
   const recordMine = useCallback(
     (itemId: string, payload: Record<string, string>, v?: ActivityPublicView) => {

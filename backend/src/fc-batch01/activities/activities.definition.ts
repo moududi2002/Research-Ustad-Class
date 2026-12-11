@@ -6,6 +6,7 @@
 // src/data/fc-batch01/class-01/activities.ts in the frontend.
 
 import { CLASS02_ACTIVITIES } from './definitions/class-02.activities';
+import { CLASS03_ACTIVITIES } from './definitions/class-03.activities';
 
 export type FinerKey = 'F' | 'I' | 'N' | 'E' | 'R';
 export const FINER_KEYS: FinerKey[] = ['F', 'I', 'N', 'E', 'R'];
@@ -66,11 +67,67 @@ export interface GapMatrixDefinition {
   modelAnswer: { gap: string; type: string; evidence: string }[];
 }
 
+/* ---------------- Class 03 kinds */
+export interface PathPollDefinition {
+  kind: 'path-poll';
+  slug: string;
+  title: string;
+  defaultDurationSec: number;
+  steps: { id: string; label: string; options: { id: string; label: string }[] }[];
+}
+
+export interface SpeedQuizDefinition {
+  kind: 'speed-quiz';
+  slug: string;
+  title: string;
+  /** seconds per question */
+  defaultDurationSec: number;
+  items: { id: string; text: string; options: string[]; answer: number; why: string }[];
+}
+
+export interface FlawSpotDefinition {
+  kind: 'flaw-spot';
+  slug: string;
+  title: string;
+  defaultDurationSec: number;
+  lines: { id: string; text: string; flaw: string | null; why: string }[];
+}
+
+export interface DesignSwapField {
+  key: string;
+  label: string;
+  type: 'text' | 'choice' | 'multi';
+  maxLength?: number;
+  options?: string[];
+  min?: number;
+}
+
+export interface DesignSwapDefinition {
+  kind: 'design-swap';
+  slug: string;
+  title: string;
+  defaultDurationSec: number;
+  scenarios: { id: string; label: string; title: string }[];
+  fields: DesignSwapField[];
+  checks: { id: string; label: string }[];
+}
+
 export type ActivityDefinition =
   | QuizDefinition
   | FinerDefinition
   | GoalCardDefinition
-  | GapMatrixDefinition;
+  | GapMatrixDefinition
+  | PathPollDefinition
+  | SpeedQuizDefinition
+  | FlawSpotDefinition
+  | DesignSwapDefinition;
+
+/** number of steps the presenter moves through with "Next" */
+export function stepCount(def: ActivityDefinition): number {
+  if (def.kind === 'finer' || def.kind === 'speed-quiz') return def.items.length;
+  if (def.kind === 'design-swap') return 2; // 0 = design · 1 = swap & review
+  return 1;
+}
 
 export const FC_BATCH01_ACTIVITIES: ActivityDefinition[] = [
   {
@@ -185,6 +242,7 @@ export const FC_BATCH01_ACTIVITIES: ActivityDefinition[] = [
     ],
   },
   ...CLASS02_ACTIVITIES,
+  ...CLASS03_ACTIVITIES,
 ];
 
 export function findActivityDefinition(slug: string): ActivityDefinition | undefined {

@@ -39,9 +39,19 @@ export interface GapCardView extends GoalCardView {
   verified: boolean;
 }
 
+export interface LeaderRow {
+  rank: number;
+  name: string;
+  score: number;
+}
+
+export interface DesignCardView extends GoalCardView {
+  reviews: { count: number; score: number | null; checks: Record<string, number>; tips: string[] };
+}
+
 export interface ActivityPublicView {
   slug: string;
-  kind: 'quiz' | 'finer' | 'goal-card' | 'gap-matrix';
+  kind: 'quiz' | 'finer' | 'goal-card' | 'gap-matrix' | 'path-poll' | 'speed-quiz' | 'flaw-spot' | 'design-swap';
   title: string;
   status: ActivityStatus;
   currentIndex: number;
@@ -61,6 +71,39 @@ export interface ActivityPublicView {
     /** only after the presenter reveals the answer key */
     modelAnswer?: { gap: string; type: string; evidence: string }[];
   };
+  path?: {
+    steps: { id: string; label: string; options: { id: string; label: string }[]; percents: Record<string, number> }[];
+    /** share of all submissions that went from option `from` (step i) to `to` (step i+1) */
+    links: { step: number; from: string; to: string; share: number }[];
+  };
+  speed?: {
+    current: number;
+    items: {
+      id: string;
+      text: string;
+      options: string[];
+      opened: boolean;
+      answered: number;
+      percents: Record<string, number>;
+      answer?: number;
+      why?: string;
+    }[];
+    leaderboard: LeaderRow[];
+    players: number;
+  };
+  spot?: {
+    lines: { id: string; text: string; flagged: number; reveal?: { flaw: string | null; why: string } }[];
+    submissions: number;
+  };
+  design?: {
+    phase: number;
+    scenarios: { id: string; label: string; title: string }[];
+    fields: { key: string; label: string; type: 'text' | 'choice' | 'multi'; maxLength?: number; options?: string[]; min?: number }[];
+    checks: { id: string; label: string }[];
+    cards: DesignCardView[];
+    /** only for the asking phone, during the swap */
+    assigned?: { id: string; name: string; values: Record<string, string> } | null;
+  };
   /** this browser's own answers (only with clientToken) */
   mine?: Record<string, Record<string, string>>;
 }
@@ -70,6 +113,7 @@ export interface ActivityAdminView extends ActivityPublicView {
     participants: number;
     quizCounts?: Record<string, Record<string, number>>;
     cards?: (GoalCardView & { hidden: boolean; verified?: boolean })[];
+    leaderboard?: LeaderRow[];
   };
 }
 

@@ -28,7 +28,7 @@ export const fcCourse = {
 /* Speakers (roles exactly as listed on the course page)               */
 /* ------------------------------------------------------------------ */
 
-export const speakers: Record<'anichur' | 'musa' | 'dipanjali' | 'jahidul', FcSpeaker> = {
+export const speakers: Record<'anichur' | 'musa' | 'dipanjali' | 'jahidul' | 'arafat', FcSpeaker> = {
   anichur: {
     name: 'Anichur Rahman',
     role: 'Keynote Speaker',
@@ -107,6 +107,17 @@ export const speakers: Record<'anichur' | 'musa' | 'dipanjali' | 'jahidul', FcSp
     ],
     focus: ['Internet of Things', 'Machine learning & AI', 'Blockchain', 'Data security', 'Data science'],
   },
+  // Session 03. Designation exactly as listed on the course page.
+  arafat: {
+    name: 'NHM Arafat',
+    role: 'Guest Speaker',
+    designations: ['Mentor, Research Ustad', 'Ph.D. Candidate, University of Toledo, USA'],
+    highlights: [
+      { label: 'Doctoral study', value: 'Ph.D. Candidate', detail: 'University of Toledo, USA' },
+      { label: 'Role at Research Ustad', value: 'Mentor' },
+      { label: 'In this course', value: 'Guest speaker · Session 03', detail: 'Methodology design & proposal' },
+    ],
+  },
   jahidul: {
     name: 'Md. Jahidul Islam',
     role: 'Guest Speaker',
@@ -181,7 +192,8 @@ export const fcClasses: FcClassCard[] = [
     ],
     keynote: 'Dr. Abu Saleh Musa Miah',
     guest: 'NHM Arafat',
-    status: 'coming-soon',
+    status: 'available',
+    href: '/fc-batch01/class-03',
   },
   {
     slug: 'class-04',

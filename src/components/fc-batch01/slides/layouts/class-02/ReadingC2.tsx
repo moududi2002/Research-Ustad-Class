@@ -356,14 +356,14 @@ export function C2WrapUp({ slide }: { slide: C2WrapUpSlide }) {
           </div>
         </div>
         <Reveal delay={0.3} from="right">
-          <div className="h-[310px] rounded-2xl border border-highlight/40! bg-highlight/[0.06] p-5">
+          <div className="min-h-[310px] rounded-2xl border border-highlight/40! bg-highlight/[0.06] p-5">
             <p className="flex items-center gap-2 text-[13px] font-bold uppercase tracking-[0.16em] text-highlight">
               <Icon name="flag" className="h-4 w-4" /> Your take-home challenge
             </p>
             <p className="mt-0.5 text-[13px] text-foreground-muted">Before the next class:</p>
-            <ol className="mt-3 space-y-2.5">
+            <ol className={cn('mt-3', slide.challenge.length > 5 ? 'grid grid-cols-2 gap-x-3 gap-y-2' : 'space-y-2.5')}>
               {slide.challenge.map((c, i) => (
-                <li key={c} className="flex items-start gap-3 text-[14.5px] font-medium leading-snug">
+                <li key={c} className={cn('flex items-start gap-3 font-medium leading-snug', slide.challenge.length > 5 ? 'text-[13.5px]' : 'text-[14.5px]')}>
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-highlight text-[12px] font-bold text-white">{i + 1}</span>
                   {c}
                 </li>
