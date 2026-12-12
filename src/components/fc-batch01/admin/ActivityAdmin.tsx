@@ -338,7 +338,7 @@ export default function ActivityAdmin({
       {view?.admin.cards && (
         <Box>
           <h2 className="font-serif text-lg">
-            {view.kind === 'gap-matrix' ? 'Group analyses' : view.kind === 'design-swap' ? 'Group designs' : view.kind === 'experiment-builder' ? 'Group plans' : 'Goal cards'} · {view.admin.cards.length}
+            {view.kind === 'gap-matrix' ? 'Group analyses' : view.kind === 'design-swap' ? 'Group designs' : view.kind === 'experiment-builder' ? 'Group plans' : view.kind === 'group-form' ? 'Group workflows' : 'Goal cards'} · {view.admin.cards.length}
           </h2>
           {view.admin.cards.length === 0 ? (
             <p className="mt-2 text-sm text-foreground-subtle">No cards yet.</p>
@@ -362,6 +362,8 @@ export default function ActivityAdmin({
                       <p className="text-foreground-muted">
                         Scenario {c.values.scenario} · {c.values.rq}
                       </p>
+                    ) : view.kind === 'group-form' ? (
+                      <p className="text-foreground-muted">{c.values.question}</p>
                     ) : (
                       <p className="text-foreground-muted">
                         {c.values.area} · {c.values.problem}

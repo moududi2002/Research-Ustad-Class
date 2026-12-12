@@ -21,3 +21,5 @@ export {
 } from './class-03/activities';
 export { class04Meta, class04Slides } from './class-04/slides';
 export { CLASS04_ICEBREAKER, CLASS04_ACTIVITY1, CLASS04_ACTIVITY2 } from './class-04/activities';
+export { class05Meta, class05Slides } from './class-05/slides';
+export { CLASS05_ICEBREAKER, CLASS05_ACTIVITY1, CLASS05_ACTIVITY2, CLASS05_ACTIVITY3 } from './class-05/activities';

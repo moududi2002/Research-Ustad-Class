@@ -87,7 +87,10 @@ export interface ActivityPublicView {
     | 'design-swap'
     | 'mind-meter'
     | 'human-classifier'
-    | 'experiment-builder';
+    | 'experiment-builder'
+    | 'rank-poll'
+    | 'prompt-builder'
+    | 'group-form';
   title: string;
   status: ActivityStatus;
   currentIndex: number;
