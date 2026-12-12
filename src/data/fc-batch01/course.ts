@@ -28,7 +28,7 @@ export const fcCourse = {
 /* Speakers (roles exactly as listed on the course page)               */
 /* ------------------------------------------------------------------ */
 
-export const speakers: Record<'anichur' | 'musa' | 'dipanjali' | 'jahidul' | 'arafat' | 'mahir' | 'tashrif', FcSpeaker> = {
+export const speakers: Record<'anichur' | 'musa' | 'dipanjali' | 'jahidul' | 'arafat' | 'mahir' | 'tashrif' | 'saikat', FcSpeaker> = {
   anichur: {
     name: 'Anichur Rahman',
     role: 'Keynote Speaker',
@@ -172,6 +172,17 @@ export const speakers: Record<'anichur' | 'musa' | 'dipanjali' | 'jahidul' | 'ar
       },
     ],
   },
+  saikat: {
+    name: 'Saikat Islam Khan',
+    role: 'Guest Speaker',
+    designations: ['Advisor, Research Ustad', 'Graduate Research Assistant, Rensselaer Polytechnic Institute, USA'],
+    image: '/images/fc-batch01/speakers/saikat.jpg',
+    highlights: [
+      { label: 'Current position', value: 'Graduate Research Assistant', detail: 'Rensselaer Polytechnic Institute, USA' },
+      { label: 'Role at Research Ustad', value: 'Advisor' },
+      { label: 'In this course', value: 'Guest speaker · Session 05' },
+    ],
+  },
 };
 
 /* ------------------------------------------------------------------ */
@@ -259,6 +270,7 @@ export const fcClasses: FcClassCard[] = [
     ],
     keynote: 'Md. Jahidul Islam',
     guest: 'Saikat Islam Khan',
-    status: 'coming-soon',
+    status: 'available',
+    href: '/fc-batch01/class-05',
   },
 ];

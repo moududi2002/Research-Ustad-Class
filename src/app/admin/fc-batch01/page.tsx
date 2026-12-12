@@ -25,10 +25,15 @@ import {
   CLASS04_ACTIVITY1,
   CLASS04_ACTIVITY2,
   CLASS04_ICEBREAKER,
+  CLASS05_ACTIVITY1,
+  CLASS05_ACTIVITY2,
+  CLASS05_ACTIVITY3,
+  CLASS05_ICEBREAKER,
   class01Slides,
   class02Slides,
   class03Slides,
   class04Slides,
+  class05Slides,
 } from '@/data/fc-batch01';
 import type { FcSlide } from '@/data/fc-batch01';
 import { CLASS01_ACTIVITY1, CLASS01_ACTIVITY2, CLASS01_ACTIVITY3 } from '@/data/fc-batch01/class-01/activities';
@@ -84,6 +89,16 @@ const CLASSES: { id: string; label: string; tabs: Tab[] }[] = [
       { id: 'ice', label: 'Ice-breaker', type: 'activity', slug: CLASS04_ICEBREAKER.slug, title: 'Class 04 · Can Machines Think and Learn?', joinPath: CLASS04_ICEBREAKER.joinPath, slideHref: `/fc-batch01/class-04#${slideNo(class04Slides, 'icebreaker')}` },
       { id: 'a1', label: 'Activity 01', type: 'activity', slug: CLASS04_ACTIVITY1.slug, title: 'Activity 01 · You Are the Model', joinPath: CLASS04_ACTIVITY1.joinPath, slideHref: `/fc-batch01/class-04#${slideNo(class04Slides, 'activity-1')}` },
       { id: 'a2', label: 'Activity 02', type: 'activity', slug: CLASS04_ACTIVITY2.slug, title: 'Activity 02 · From Dataset to Experimental Evaluation', joinPath: CLASS04_ACTIVITY2.joinPath, slideHref: `/fc-batch01/class-04#${slideNo(class04Slides, 'activity-2')}` },
+    ],
+  },
+  {
+    id: 'c5',
+    label: 'Class 05 · AI-Powered Workflow',
+    tabs: [
+      { id: 'ice', label: 'Ice-breaker', type: 'activity', slug: CLASS05_ICEBREAKER.slug, title: 'Class 05 · Can AI Help You Become a Better Researcher?', joinPath: CLASS05_ICEBREAKER.joinPath, slideHref: `/fc-batch01/class-05#${slideNo(class05Slides, 'icebreaker')}` },
+      { id: 'a1', label: 'Activity 01', type: 'activity', slug: CLASS05_ACTIVITY1.slug, title: 'Activity 01 · Prompt Lab', joinPath: CLASS05_ACTIVITY1.joinPath, slideHref: `/fc-batch01/class-05#${slideNo(class05Slides, 'activity-1')}` },
+      { id: 'a2', label: 'Activity 02', type: 'activity', slug: CLASS05_ACTIVITY2.slug, title: 'Activity 02 · Citation Detective', joinPath: CLASS05_ACTIVITY2.joinPath, slideHref: `/fc-batch01/class-05#${slideNo(class05Slides, 'activity-2')}` },
+      { id: 'a3', label: 'Activity 03', type: 'activity', slug: CLASS05_ACTIVITY3.slug, title: 'Activity 03 · Build an AI-Assisted Workflow', joinPath: CLASS05_ACTIVITY3.joinPath, slideHref: `/fc-batch01/class-05#${slideNo(class05Slides, 'activity-3')}` },
     ],
   },
 ];

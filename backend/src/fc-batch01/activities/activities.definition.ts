@@ -8,6 +8,7 @@
 import { CLASS02_ACTIVITIES } from './definitions/class-02.activities';
 import { CLASS03_ACTIVITIES } from './definitions/class-03.activities';
 import { CLASS04_ACTIVITIES } from './definitions/class-04.activities';
+import { CLASS05_ACTIVITIES } from './definitions/class-05.activities';
 import { kindHandler, type PluginDefinition } from './kinds';
 
 export type FinerKey = 'F' | 'I' | 'N' | 'E' | 'R';
@@ -250,6 +251,7 @@ export const FC_BATCH01_ACTIVITIES: ActivityDefinition[] = [
   ...CLASS02_ACTIVITIES,
   ...CLASS03_ACTIVITIES,
   ...CLASS04_ACTIVITIES,
+  ...CLASS05_ACTIVITIES,
 ];
 
 export function findActivityDefinition(slug: string): ActivityDefinition | undefined {

@@ -14,10 +14,32 @@ import { Card, Countdown, Loading, StudentShell, SubmitButton, useAccepting, use
 import { useSubmit } from './useSubmit';
 import { cn } from '@/lib/utils';
 
-const SUB = 'Activity 01 · You Are the Model';
 const ITEM = '_classify';
 
-export default function ClassifierStudent({ slug, heading }: { slug: string; heading: string }) {
+/** Wording of the phone page — Class 04 defaults; other classes pass their own. */
+export interface ClassifierCopy {
+  sub: string;
+  waiting: string;
+  title: string;
+  intro: string;
+  /** what one item is called, e.g. “Link” or “Reference” */
+  unit: string;
+  /** monospace for URLs, normal text for references */
+  mono: boolean;
+}
+const DEFAULT_COPY: ClassifierCopy = {
+  sub: 'Activity 01 · You Are the Model',
+  waiting: 'You will be the model: decide whether each link is phishing or legitimate.',
+  title: 'Phishing or legitimate?',
+  intro: 'UstadBank is a fictional bank. Look closely at each link.',
+  unit: 'Link',
+  mono: true,
+};
+
+export default function ClassifierStudent({ slug, heading, copy }: { slug: string; heading: string; copy?: Partial<ClassifierCopy> }) {
+  const c = { ...DEFAULT_COPY, ...copy };
+  const SUB = c.sub;
+  const textCls = c.mono ? 'break-all font-mono' : 'break-words';
   const token = useClientToken();
   const { view, mine, recordMine, error, offline, offset } = useActivityLive(slug, { enabled: Boolean(token), clientToken: token });
   const accepting = useAccepting(view, offset.current);
@@ -36,7 +58,7 @@ export default function ClassifierStudent({ slug, heading }: { slug: string; hea
   if (view.status === 'idle') {
     return (
       <StudentShell heading={heading} sub={SUB} offline={offline}>
-        <Waiting text="You will be the model: decide whether each link is phishing or legitimate." />
+        <Waiting text={c.waiting} />
       </StudentShell>
     );
   }
@@ -67,7 +89,7 @@ export default function ClassifierStudent({ slug, heading }: { slug: string; hea
               <FiCheckCircle className="h-5 w-5 text-accent" /> Submitted
             </p>
             <p className="mt-1 text-sm text-foreground-muted">
-              {revealed ? `${revealed} of ${total} links revealed — this is you as a classifier:` : 'Wait for the instructor to reveal the answers.'}
+              {revealed ? `${revealed} of ${total} ${c.unit.toLowerCase()}s revealed — this is you as a classifier:` : 'Wait for the instructor to reveal the answers.'}
             </p>
             {revealed > 0 && (
               <>
@@ -108,7 +130,7 @@ export default function ClassifierStudent({ slug, heading }: { slug: string; hea
             const ok = it.truth ? said === it.truth : null;
             return (
               <Card key={it.id} className="p-3.5">
-                <p className="break-all font-mono text-[13px]">
+                <p className={cn(textCls, 'text-[13px]')}>
                   <span className="mr-1 text-foreground-subtle">{i + 1}.</span>
                   {it.text}
                 </p>
@@ -141,8 +163,8 @@ export default function ClassifierStudent({ slug, heading }: { slug: string; hea
         <Card>
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h1 className="font-serif text-xl">Phishing or legitimate?</h1>
-              <p className="mt-1 text-sm text-foreground-muted">UstadBank is a fictional bank. Look closely at each link.</p>
+              <h1 className="font-serif text-xl">{c.title}</h1>
+              <p className="mt-1 text-sm text-foreground-muted">{c.intro}</p>
             </div>
             <Countdown endsAt={view.windowEndsAt} offsetMs={offset.current} active={view.status === 'live'} />
           </div>
@@ -152,7 +174,7 @@ export default function ClassifierStudent({ slug, heading }: { slug: string; hea
                 key={it.id}
                 type="button"
                 onClick={() => setAt(i)}
-                aria-label={`Link ${i + 1}`}
+                aria-label={`${c.unit} ${i + 1}`}
                 className={cn('h-2 flex-1 rounded-full', answers[it.id] === pos.id ? 'bg-[#B0574A]' : answers[it.id] ? 'bg-[#2F7D62]' : i === at ? 'bg-accent' : 'bg-surface-muted')}
               />
             ))}
@@ -163,9 +185,9 @@ export default function ClassifierStudent({ slug, heading }: { slug: string; hea
           <motion.div key={at} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }}>
             <Card>
               <p className="text-xs font-bold uppercase tracking-wider text-foreground-subtle">
-                Link {at + 1} of {total}
+                {c.unit} {at + 1} of {total}
               </p>
-              <p className="mt-3 break-all rounded-xl bg-surface-muted px-3 py-4 font-mono text-[15px] leading-relaxed">{item.text}</p>
+              <p className={cn(textCls, 'mt-3 rounded-xl bg-surface-muted px-3 py-4 text-[15px] leading-relaxed')}>{item.text}</p>
               <div className="mt-4 grid grid-cols-2 gap-2">
                 <button
                   type="button"
@@ -198,7 +220,7 @@ export default function ClassifierStudent({ slug, heading }: { slug: string; hea
               {d.items.map((it, i) => (
                 <li key={it.id}>
                   <button type="button" onClick={() => setAt(i)} className="flex w-full items-center gap-2 rounded-lg bg-surface-muted px-2.5 py-1.5 text-left">
-                    <span className="flex-1 truncate font-mono text-[12px]">{it.text}</span>
+                    <span className={cn('flex-1 truncate text-[12px]', c.mono && 'font-mono')}>{it.text}</span>
                     <span className={cn('text-[11px] font-bold', answers[it.id] === pos.id ? 'text-[#B0574A]' : 'text-[#2F7D62]')}>
                       {answers[it.id] === pos.id ? pos.label : neg.label}
                     </span>
